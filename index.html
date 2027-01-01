@@ -61,6 +61,17 @@ svg.grafico{width:100%;height:auto;display:block;background:#0a1d20;border-radiu
 #portao.oculto{display:none}
 #portao .caixa{background:var(--card);border-radius:14px;padding:24px;max-width:360px;width:100%;text-align:center}
 #portao input{width:100%;margin:12px 0;text-align:center}
+#modalSenha{position:fixed;inset:0;background:#0F2A2Eee;z-index:55;display:flex;align-items:center;justify-content:center;padding:16px}
+#modalSenha.oculto{display:none}
+#modalSenha .caixa{background:var(--card);border-radius:14px;padding:24px;max-width:380px;width:100%}
+#modalSenha .caixa h3{text-align:center}
+#modalSenha label{display:block;margin:12px 0 4px}
+#modalSenha input{width:100%}
+#modalSenha .botoes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+#modalSenha .btn:disabled{opacity:.55}
+.travarLinha{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.travarLinha .btn{min-height:44px;padding:8px 14px;font-size:.92rem}
+textarea.bloqueado{opacity:.75;cursor:pointer}
 .avatar{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;background:var(--pc,var(--gold));color:#0F2A2E;font-weight:800;flex:none}
 .rankRow{display:flex;gap:10px;align-items:center;padding:10px;border-bottom:1px solid #ffffff1a}
 .rankRow.eu{background:#ffffff14;border:1px solid var(--gold);border-radius:10px}
@@ -103,6 +114,21 @@ footer{text-align:center;color:var(--mut);font-size:.85rem;padding:0 16px 28px}
 <input type="password" id="codigoFamilia" placeholder="Código da família" autocomplete="off" aria-label="Código da família">
 <button class="btn grande" id="btnEntrar">Entrar</button>
 <p class="nota bad" id="codigoErro"></p></div></div>
+<div id="modalSenha" class="oculto" role="dialog" aria-modal="true" aria-labelledby="modalSenhaTitulo"><div class="caixa">
+<h3 id="modalSenhaTitulo">🔒 Senha</h3>
+<p class="nota" id="modalSenhaDesc"></p>
+<label id="wrapSenhaAtual">Senha atual
+<input type="password" id="senhaAtual" autocomplete="current-password"></label>
+<label id="wrapSenhaNova">Nova senha
+<input type="password" id="senhaNova" autocomplete="new-password"></label>
+<label id="wrapSenhaConfirma">Repita a nova senha
+<input type="password" id="senhaConfirma" autocomplete="new-password"></label>
+<button class="btn" id="btnMostrarSenhas" type="button" style="margin-top:10px">👁 Mostrar senhas</button>
+<p class="nota bad" id="modalSenhaErro" role="alert"></p>
+<div class="botoes">
+<button class="btn" id="btnSenhaCancelar" type="button">Cancelar</button>
+<button class="btn" id="btnSenhaConfirmar" type="button">Confirmar</button>
+</div></div></div>
 <main>
 <section id="aba-dashboard">
  <div class="card"><div id="dashHoje"></div><div id="minhaHoje"></div><div id="painelHoje"></div><div id="dashFamilia"></div></div>
@@ -190,7 +216,175 @@ const DIA_POR_ISO={};DIAS.forEach((x,i)=>DIA_POR_ISO[x.iso]=i+1);
 const ISO_POR_DIA={};DIAS.forEach((x,i)=>ISO_POR_DIA[i+1]=x.iso);
 function setSync(txt,cls){const el=document.getElementById("syncStatus");
   if(el){el.textContent=txt;el.className=cls||"";}}
+// ===== Senha por pessoa =====
+// Leitura continua pública para a família; gravar exige a senha da
+// pessoa. A senha nunca fica neste aparelho: ao desbloquear, o banco
+// emite um token (guardado aqui) que vale 180 dias e pode ser revogado
+// ao bloquear ou trocar a senha. A escrita direta na tabela foi
+// revogada no banco — tudo passa pela função registrar_leituras().
+// Em modo local (sem Supabase) não há senha: é um aparelho só.
+function nomePessoa(id){const p=PESSOAS.find(x=>x.id===id);return p?p.nome:id;}
+let senhasStatus={}; // id -> true/false (quem já criou senha)
+try{senhasStatus=JSON.parse(localStorage.getItem("planoSenhasStatus")||"{}");}catch(_){senhasStatus={};}
+let desbloqueios={}; // id -> token deste aparelho
+try{desbloqueios=JSON.parse(localStorage.getItem("planoDesbloqueios")||"{}");}catch(_){desbloqueios={};}
+function salvarDesbloqueios(){localStorage.setItem("planoDesbloqueios",JSON.stringify(desbloqueios));}
+function temSenha(id){return senhasStatus[id]===true;}
+function desbloqueado(id){return !SYNC||!!desbloqueios[id];}
+async function rpc(nome,corpo){const r=await fetch(
+    CFG.SUPABASE_URL.replace(/\/$/,"")+"/rest/v1/rpc/"+nome,{
+    method:"POST",
+    headers:{apikey:CFG.SUPABASE_ANON_KEY,
+      Authorization:"Bearer "+CFG.SUPABASE_ANON_KEY,
+      "Content-Type":"application/json"},
+    body:JSON.stringify(corpo||{})});
+  if(!r.ok){const e=new Error("HTTP "+r.status);e.status=r.status;throw e;}
+  return r.json();}
+const ERROS_SENHA={
+  senha_incorreta:"Senha incorreta. Tente de novo.",
+  bloqueado:"Muitas tentativas erradas. Aguarde 5 minutos e tente de novo.",
+  sem_senha:"Esta pessoa ainda não criou a senha dela.",
+  ja_tem_senha:"A senha já foi criada em outro aparelho. Feche e tente desbloquear.",
+  senha_curta:"A senha precisa ter pelo menos 4 caracteres.",
+  senha_longa:"A senha pode ter no máximo 72 caracteres.",
+  nao_autorizado:"Este aparelho não está desbloqueado para esta pessoa.",
+  pessoa_invalida:"Pessoa inválida.",
+  registro_invalido:"Um dos registros está inválido e não foi gravado.",
+  registros_invalidos:"Registros inválidos e não foram gravados."};
+function msgErroSenha(erro){return ERROS_SENHA[erro]||("Erro: "+erro);}
+async function atualizarStatusSenhas(){if(!SYNC)return;
+  const linhas=await rpc("status_senhas",{});
+  (linhas||[]).forEach(l=>{senhasStatus[l.pessoa]=!!l.tem_senha;});
+  localStorage.setItem("planoSenhasStatus",JSON.stringify(senhasStatus));}
+// Modal de senha (criar / desbloquear / trocar). Resolve true se a
+// pessoa ficou desbloqueada neste aparelho, false se cancelou/errou.
+let modalSenhaResolver=null,modalSenhaModo=null,modalSenhaPessoa=null;
+function abrirModalSenha(modo,pessoaId){return new Promise(resolve=>{
+  modalSenhaResolver=resolve;modalSenhaModo=modo;modalSenhaPessoa=pessoaId;
+  const nome=nomePessoa(pessoaId);
+  const titulos={criar:"🔐 Criar a senha de "+nome,
+    desbloquear:"🔒 Desbloquear "+nome,
+    trocar:"🔑 Trocar a senha de "+nome};
+  const descricoes={
+    criar:"Esta senha protege as leituras de "+nome+": só quem sabe a senha marca, desmarca ou escreve nos dias de "+nome+". Crie agora e guarde bem — ela será pedida nos outros aparelhos.",
+    desbloquear:"Digite a senha de "+nome+" para marcar leituras neste aparelho. Depois disso, este aparelho fica desbloqueado para "+nome+" (dá para bloquear quando quiser). Esqueceu a senha? Peça para Ewerton resetar no Supabase.",
+    trocar:"Digite a senha atual de "+nome+" e a nova senha. Ao trocar, os outros aparelhos serão bloqueados e precisarão da nova senha."};
+  document.getElementById("modalSenhaTitulo").textContent=titulos[modo];
+  document.getElementById("modalSenhaDesc").textContent=descricoes[modo];
+  document.getElementById("wrapSenhaAtual").classList.toggle("oculto",modo==="criar");
+  document.getElementById("wrapSenhaNova").classList.toggle("oculto",modo==="desbloquear");
+  document.getElementById("wrapSenhaConfirma").classList.toggle("oculto",modo==="desbloquear");
+  document.querySelector("#wrapSenhaAtual").firstChild.textContent=
+    modo==="trocar"?"Senha atual de "+nome:"Senha de "+nome;
+  ["senhaAtual","senhaNova","senhaConfirma"].forEach(id=>{
+    const i=document.getElementById(id);i.value="";i.type="password";});
+  document.getElementById("btnMostrarSenhas").textContent="👁 Mostrar senhas";
+  document.getElementById("modalSenhaErro").textContent="";
+  document.getElementById("btnSenhaConfirmar").disabled=false;
+  document.getElementById("btnSenhaConfirmar").textContent=
+    modo==="criar"?"Criar senha":(modo==="trocar"?"Trocar senha":"Desbloquear");
+  document.getElementById("modalSenha").classList.remove("oculto");
+  const primeiro=document.getElementById(modo==="criar"?"senhaNova":"senhaAtual");
+  if(primeiro.focus)primeiro.focus();});}
+function fecharModalSenha(resultado){
+  document.getElementById("modalSenha").classList.add("oculto");
+  ["senhaAtual","senhaNova","senhaConfirma"].forEach(id=>{
+    document.getElementById(id).value="";});
+  if(modalSenhaResolver)modalSenhaResolver(resultado);
+  modalSenhaResolver=null;modalSenhaModo=null;modalSenhaPessoa=null;}
+document.getElementById("btnSenhaCancelar").onclick=()=>fecharModalSenha(false);
+document.getElementById("btnMostrarSenhas").onclick=()=>{
+  const mostrar=document.getElementById("senhaAtual").type==="password";
+  ["senhaAtual","senhaNova","senhaConfirma"].forEach(id=>{
+    document.getElementById(id).type=mostrar?"text":"password";});
+  document.getElementById("btnMostrarSenhas").textContent=
+    mostrar?"🙈 Ocultar senhas":"👁 Mostrar senhas";};
+document.getElementById("modalSenha").addEventListener("keydown",e=>{
+  if(e.key==="Enter"){e.preventDefault();
+    document.getElementById("btnSenhaConfirmar").click();}
+  if(e.key==="Escape")fecharModalSenha(false);});
+document.getElementById("btnSenhaConfirmar").onclick=async()=>{
+  const modo=modalSenhaModo,pessoaId=modalSenhaPessoa,nome=nomePessoa(pessoaId);
+  const atual=document.getElementById("senhaAtual").value;
+  const nova=document.getElementById("senhaNova").value;
+  const confirma=document.getElementById("senhaConfirma").value;
+  const erroEl=document.getElementById("modalSenhaErro");
+  const btn=document.getElementById("btnSenhaConfirmar");
+  if(modo!=="desbloquear"){
+    if(nova.length<4){erroEl.textContent=ERROS_SENHA.senha_curta;return;}
+    if(nova.length>72){erroEl.textContent=ERROS_SENHA.senha_longa;return;}
+    if(nova!==confirma){erroEl.textContent="As duas senhas novas não são iguais. Digite de novo.";return;}}
+  if(modo!=="criar"&&!atual){erroEl.textContent="Digite a senha de "+nome+".";return;}
+  btn.disabled=true;erroEl.textContent="⏳ conferindo…";
+  try{
+    const resp=modo==="desbloquear"
+      ? await rpc("desbloquear",{p_pessoa:pessoaId,p_senha:atual})
+      : await rpc("definir_senha",{p_pessoa:pessoaId,p_senha_nova:nova,
+          p_senha_atual:modo==="trocar"?atual:null});
+    if(resp&&resp.ok&&resp.token){
+      desbloqueios[pessoaId]=resp.token;salvarDesbloqueios();
+      senhasStatus[pessoaId]=true;
+      localStorage.setItem("planoSenhasStatus",JSON.stringify(senhasStatus));
+      toast(modo==="criar"?"🔐 Senha de "+nome+" criada. Aparelho desbloqueado!":
+        modo==="trocar"?"🔑 Senha de "+nome+" trocada. Outros aparelhos bloqueados.":
+        "🔓 "+nome+" desbloqueado neste aparelho.");
+      fecharModalSenha(true);
+      enviarFila(); // envia o que estava aguardando na fila
+    }else{
+      erroEl.textContent=msgErroSenha(resp&&resp.erro);
+      btn.disabled=false;
+      if(resp&&resp.erro==="ja_tem_senha")atualizarStatusSenhas().catch(()=>{});
+    }
+  }catch(e){btn.disabled=false;
+    erroEl.textContent=e.status===404
+      ?"O banco ainda não foi atualizado para senhas. Peça para Ewerton rodar o supabase-schema.sql no Supabase."
+      :"Sem conexão para conferir a senha ("+e.message+"). Tente de novo quando a internet voltar.";}};
+// Garante que este aparelho pode gravar para a pessoa; se não pode,
+// abre o modal de criar/desbloquear. Resolve true/false.
+async function garantirDesbloqueio(pessoaId){
+  if(!SYNC||desbloqueios[pessoaId])return true;
+  if(!navigator.onLine){
+    toast("📴 Sem conexão: não dá para conferir a senha de "+nomePessoa(pessoaId)+" agora.");
+    return false;}
+  try{await atualizarStatusSenhas();}
+  catch(e){toast(e.status===404
+      ?"⚠️ Banco ainda sem senhas: rode o supabase-schema.sql no Supabase."
+      :"⚠️ Não foi possível conferir a senha ("+e.message+").");
+    return false;}
+  return abrirModalSenha(temSenha(pessoaId)?"desbloquear":"criar",pessoaId);}
+async function bloquearPessoa(pessoaId){
+  const token=desbloqueios[pessoaId];
+  delete desbloqueios[pessoaId];salvarDesbloqueios();
+  if(SYNC&&token)rpc("revogar_desbloqueio",{p_pessoa:pessoaId,p_token:token}).catch(()=>{});
+  toast("🔒 "+nomePessoa(pessoaId)+" bloqueado neste aparelho.");
+  mostrar(abaAtual);}
+async function trocarSenhaPessoa(pessoaId){
+  if(!navigator.onLine){toast("📴 Sem conexão: não dá para trocar a senha agora.");return;}
+  try{await atualizarStatusSenhas();}catch(_){}
+  const ok=await abrirModalSenha(temSenha(pessoaId)?"trocar":"criar",pessoaId);
+  if(ok)mostrar(abaAtual);}
+// Linha discreta de status da senha (Dashboard e aba da pessoa).
+function htmlTrava(pessoaId){if(!SYNC)return"";
+  const nome=nomePessoa(pessoaId);
+  if(desbloqueios[pessoaId])
+    return `<div class="travarLinha"><span class="nota">🔓 ${nome} desbloqueado neste aparelho</span>
+      <button class="btn" data-bloquear="${pessoaId}">🔒 Bloquear</button>
+      <button class="btn" data-trocar-senha="${pessoaId}">🔑 Trocar senha</button></div>`;
+  if(temSenha(pessoaId))
+    return `<div class="travarLinha"><span class="nota">🔒 Leituras de ${nome} protegidas por senha</span>
+      <button class="btn" data-desbloquear="${pessoaId}">🔓 Desbloquear</button></div>`;
+  return `<div class="travarLinha"><span class="nota">🔐 ${nome} ainda não criou a senha dele(a)</span>
+    <button class="btn" data-desbloquear="${pessoaId}">🔐 Criar senha de ${nome}</button></div>`;}
+function ligarTravas(raiz){(raiz||document).querySelectorAll("[data-bloquear]").forEach(b=>
+    b.onclick=()=>bloquearPessoa(b.dataset.bloquear));
+  (raiz||document).querySelectorAll("[data-trocar-senha]").forEach(b=>
+    b.onclick=()=>trocarSenhaPessoa(b.dataset.trocarSenha));
+  (raiz||document).querySelectorAll("[data-desbloquear]").forEach(b=>
+    b.onclick=async()=>{if(await garantirDesbloqueio(b.dataset.desbloquear))
+      mostrar(abaAtual);});}
 // Fila offline: registros aguardando envio, guardados no aparelho.
+// Nada é descartado: sem desbloqueio ou com erro, o registro continua
+// na fila até a pessoa desbloquear e o envio dar certo.
 function fila(){try{return JSON.parse(localStorage.getItem("planoBiblia2027fila")||"[]");}catch(_){return[];}}
 function salvarFila(f){localStorage.setItem("planoBiblia2027fila",JSON.stringify(f));}
 function registroDe(pessoa,iso){return{pessoa,dia:DIA_POR_ISO[iso],
@@ -205,21 +399,48 @@ async function enviarFila(){if(!SYNC||enviando)return;
   const f=fila();if(!f.length)return;
   if(!navigator.onLine){setSync("📴 sem conexão · "+f.length+" registro(s) aguardando envio","erro");return;}
   enviando=true;setSync("⏳ salvando…");
-  try{const r=await fetch(CFG.SUPABASE_URL.replace(/\/$/,"")+"/rest/v1/registros",{
-      method:"POST",
-      headers:{apikey:CFG.SUPABASE_ANON_KEY,
-        Authorization:"Bearer "+CFG.SUPABASE_ANON_KEY,
-        "Content-Type":"application/json",
-        Prefer:"resolution=merge-duplicates,return=minimal"},
-      body:JSON.stringify(f)});
-    if(!r.ok)throw new Error("HTTP "+r.status);
-    // Remove só o que foi enviado; o que entrou na fila durante o envio fica.
-    const enviados=new Set(f.map(x=>x.pessoa+"|"+x.dia+"|"+x.feito+"|"+x.texto+"|"+x.feito_em));
-    salvarFila(fila().filter(x=>!enviados.has(x.pessoa+"|"+x.dia+"|"+x.feito+"|"+x.texto+"|"+x.feito_em)));
-    setSync("☁️ salvo às "+new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}),"ok");
-  }catch(e){setSync("⚠️ erro ao salvar ("+e.message+") · tentaremos de novo","erro");}
+  const porPessoa={};
+  f.forEach(r=>{(porPessoa[r.pessoa]=porPessoa[r.pessoa]||[]).push(r);});
+  let erroRede=null,erroBanco=false;const aguardandoSenha=[];
+  for(const pessoaId of Object.keys(porPessoa)){
+    const regs=porPessoa[pessoaId];
+    const token=desbloqueios[pessoaId];
+    if(!token){aguardandoSenha.push(pessoaId);continue;}
+    try{
+      const resp=await rpc("registrar_leituras",{p_pessoa:pessoaId,
+        p_token:token,p_senha:null,
+        p_registros:regs.map(r=>({dia:r.dia,feito:r.feito,
+          texto:r.texto,feito_em:r.feito_em}))});
+      if(resp&&resp.ok){
+        // Remove só o que foi enviado; o que entrou durante o envio fica.
+        const enviados=new Set(regs.map(x=>x.pessoa+"|"+x.dia+"|"+x.feito+"|"+x.texto+"|"+x.feito_em));
+        salvarFila(fila().filter(x=>!enviados.has(x.pessoa+"|"+x.dia+"|"+x.feito+"|"+x.texto+"|"+x.feito_em)));
+      }else if(resp&&(resp.erro==="nao_autorizado"||resp.erro==="sem_senha")){
+        // Token revogado/expirado ou senha trocada em outro aparelho:
+        // bloqueia aqui, mantém a fila e pede a senha de novo ao usar.
+        delete desbloqueios[pessoaId];salvarDesbloqueios();
+        aguardandoSenha.push(pessoaId);
+      }else{erroRede=msgErroSenha(resp&&resp.erro);}
+    }catch(e){
+      if(e.status===404)erroBanco=true;else erroRede=e.message;}}
   enviando=false;
-  if(fila().length&&navigator.onLine)setTimeout(enviarFila,30000);}
+  const restantes=fila().length;
+  if(aguardandoSenha.length){
+    setSync("🔒 "+restantes+" registro(s) aguardando a senha de "+
+      aguardandoSenha.map(nomePessoa).join(", ")+
+      " — nada foi perdido; desbloqueie para enviar","erro");
+    toast("🔒 Há marcações aguardando a senha de "+
+      aguardandoSenha.map(nomePessoa).join(", ")+".");}
+  else if(erroBanco)
+    setSync("⚠️ banco ainda sem senhas: rode o supabase-schema.sql no Supabase · "+
+      restantes+" registro(s) guardados neste aparelho","erro");
+  else if(erroRede)
+    setSync("⚠️ erro ao salvar ("+erroRede+") · "+restantes+
+      " registro(s) guardados, tentaremos de novo","erro");
+  else if(!restantes)
+    setSync("☁️ salvo às "+new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}),"ok");
+  // Só erro de rede tenta de novo sozinho; senha espera a pessoa.
+  if(restantes&&erroRede&&navigator.onLine)setTimeout(enviarFila,30000);}
 async function carregarRemoto(){if(!SYNC)return;
   setSync("⏳ carregando da nuvem…");
   try{const r=await fetch(CFG.SUPABASE_URL.replace(/\/$/,"")+
@@ -228,6 +449,7 @@ async function carregarRemoto(){if(!SYNC)return;
         Authorization:"Bearer "+CFG.SUPABASE_ANON_KEY}});
     if(!r.ok)throw new Error("HTTP "+r.status);
     const regs=await r.json();
+    atualizarStatusSenhas().then(()=>mostrar(abaAtual)).catch(()=>{});
     regs.forEach(reg=>{const iso=ISO_POR_DIA[reg.dia];
       if(!iso||!estado.pessoas[reg.pessoa])return;
       estado.pessoas[reg.pessoa].done[iso]=!!reg.feito;
@@ -345,7 +567,8 @@ function htmlRegras(){return `<ul style="margin:0;padding-left:20px">
   <li>⏰ <b>Atrasada</b>: perde <b>10 pontos por dia</b> de atraso — 1 dia depois vale 90, 2 dias vale 80… mínimo de <b>10 pontos</b>, para o esforço nunca zerar.</li>
   <li>🔥 <b>Sequência</b>: a partir de 3 dias seguidos, bônus de +5 por dia seguido (3º dia +5, 4º +10…), até o teto de +25.</li>
   <li>✍️ <b>Texto do dia</b> escrito: +10 pontos.</li>
-  <li>🏆 O ranking soma tudo. Quem lê certinho todo dia fica na frente; quem recupera o atraso continua pontuando e pode subir de novo.</li></ul>`;}
+  <li>🏆 O ranking soma tudo. Quem lê certinho todo dia fica na frente; quem recupera o atraso continua pontuando e pode subir de novo.</li>
+  <li>🔐 Cada pessoa tem a <b>própria senha</b>: só quem sabe a senha marca, desmarca ou escreve nas leituras dela. Todo mundo continua vendo o ranking e o progresso de todos.</li></ul>`;}
 function statsFamilia(){const ss=PESSOAS.map(p=>statsPessoa(p.id));
   const feitos=ss.reduce((s,x)=>s+x.feitos,0),caps=ss.reduce((s,x)=>s+x.caps,0);
   return{feitos,total:365*PESSOAS.length,pct:Math.round(feitos/(365*PESSOAS.length)*100),
@@ -415,16 +638,25 @@ function renderDashboard(){const f=statsFamilia();
      <button class="btn grande ${euLeu?"feito":""}" id="btnMinhaLeitura" aria-pressed="${!!euLeu}">
        ${euLeu?"✅ Lido hoje — tocar para desfazer":"📖 Marcar como lido (+100 pts)"}</button>
      <label style="display:block;margin-top:12px">✨ Seu texto sobre a leitura de hoje (+10 pts)
-     <textarea class="texto" data-texto-eu="${diaHoje.iso}" placeholder="Versículo e texto a partir de ${diaHoje.leitura.replace("*","")}...">${esc(estado.pessoas[euId].texto[diaHoje.iso])}</textarea></label>
+     <textarea class="texto ${desbloqueado(euId)?"":"bloqueado"}" data-texto-eu="${diaHoje.iso}" ${desbloqueado(euId)?"":"readonly"} placeholder="${desbloqueado(euId)?"Versículo e texto a partir de "+diaHoje.leitura.replace("*","")+"...":"🔒 Toque aqui e digite sua senha para escrever"}">${esc(estado.pessoas[euId].texto[diaHoje.iso])}</textarea></label>
+     ${htmlTrava(euId)}
      </div>`:"";
-  if(diaHoje){document.getElementById("btnMinhaLeitura").onclick=()=>{
-      marcarLeitura(euId,diaHoje.iso,!euLeu);renderDashboard();};
+  if(diaHoje){document.getElementById("btnMinhaLeitura").onclick=async()=>{
+      if(await garantirDesbloqueio(euId))
+        marcarLeitura(euId,diaHoje.iso,!estado.pessoas[euId].done[diaHoje.iso]);
+      renderDashboard();};
     const ta=document.querySelector("[data-texto-eu]");
-    let timerEu;const aplicarEu=()=>{estado.pessoas[euId].texto[diaHoje.iso]=ta.value;
+    let timerEu;const aplicarEu=()=>{if(!desbloqueado(euId))return;
+      estado.pessoas[euId].texto[diaHoje.iso]=ta.value;
       salvar();enfileirar(euId,diaHoje.iso);
       if(!SYNC)setSync("💾 salvo neste aparelho (modo local)","ok");};
     ta.oninput=()=>{clearTimeout(timerEu);timerEu=setTimeout(aplicarEu,800);};
-    ta.onchange=()=>{clearTimeout(timerEu);aplicarEu();};}
+    ta.onchange=()=>{clearTimeout(timerEu);aplicarEu();};
+    ta.onclick=async()=>{if(!desbloqueado(euId)&&await garantirDesbloqueio(euId)){
+      renderDashboard();
+      const novo=document.querySelector("[data-texto-eu]");
+      if(novo&&novo.focus)novo.focus();};}
+    ligarTravas(document.getElementById("minhaHoje"));}
   document.getElementById("painelHoje").innerHTML=diaHoje?
     `<h3>⚡ Hoje: quem já leu?</h3><div class="hojeGrid">`+
     PESSOAS.map(p=>{const leu=!!estado.pessoas[p.id].done[diaHoje.iso];
@@ -478,21 +710,30 @@ function renderPessoa(){const p=pessoaObj();
      <button class="btn grande ${estado.pessoas[p.id].done[diaHoje.iso]?"feito":""}" id="btnLeituraHoje" aria-pressed="${!!estado.pessoas[p.id].done[diaHoje.iso]}">
        ${estado.pessoas[p.id].done[diaHoje.iso]?"✅ Lido hoje — tocar para desfazer":"📖 Marcar a leitura de hoje como lida (+100 pts)"}</button>
      <label style="display:block;margin-top:12px">✨ Texto sobre a leitura de hoje — o Minuto com a Palavra vem de dentro de ${diaHoje.leitura.replace("*","")}:</label>
-     <textarea class="texto" data-texto="${diaHoje.iso}" placeholder="Versículo e texto de ${p.nome} a partir de ${diaHoje.leitura.replace("*","")}...">${esc(estado.pessoas[p.id].texto[diaHoje.iso])}</textarea>`
-    :`<h3 style="color:${p.cor}">${p.nome}</h3><p>Fora do período do plano (2027).</p>`;
-  if(diaHoje)document.getElementById("btnLeituraHoje").onclick=()=>{
-    marcarLeitura(p.id,diaHoje.iso,!estado.pessoas[p.id].done[diaHoje.iso]);
+     <textarea class="texto ${desbloqueado(p.id)?"":"bloqueado"}" data-texto="${diaHoje.iso}" ${desbloqueado(p.id)?"":"readonly"} placeholder="${desbloqueado(p.id)?"Versículo e texto de "+p.nome+" a partir de "+diaHoje.leitura.replace("*","")+"...":"🔒 Toque aqui e digite a senha de "+p.nome+" para escrever"}">${esc(estado.pessoas[p.id].texto[diaHoje.iso])}</textarea>
+     ${htmlTrava(p.id)}`
+    :`<h3 style="color:${p.cor}">${p.nome}</h3><p>Fora do período do plano (2027).</p>${htmlTrava(p.id)}`;
+  ligarTravas(document.getElementById("pessoaHoje"));
+  if(diaHoje)document.getElementById("btnLeituraHoje").onclick=async()=>{
+    if(await garantirDesbloqueio(p.id))
+      marcarLeitura(p.id,diaHoje.iso,!estado.pessoas[p.id].done[diaHoje.iso]);
     renderPessoa();};
   document.getElementById("pessoaProgTitulo").textContent="Progresso de "+p.nome+":";
   renderProgresso();renderLista();}
 const timersTexto={};
 function ligarTextos(){document.querySelectorAll("[data-texto]").forEach(i=>{
-  const aplicar=()=>{estado.pessoas[pessoaAtual].texto[i.dataset.texto]=i.value;salvar();
+  const aplicar=()=>{if(!desbloqueado(pessoaAtual))return;
+    estado.pessoas[pessoaAtual].texto[i.dataset.texto]=i.value;salvar();
     document.querySelectorAll('[data-texto="'+i.dataset.texto+'"]').forEach(o=>{if(o!==i)o.value=i.value;});
     enfileirar(pessoaAtual,i.dataset.texto);};
   i.oninput=()=>{clearTimeout(timersTexto[i.dataset.texto]);
     timersTexto[i.dataset.texto]=setTimeout(aplicar,800);};
-  i.onchange=()=>{clearTimeout(timersTexto[i.dataset.texto]);aplicar();};});}
+  i.onchange=()=>{clearTimeout(timersTexto[i.dataset.texto]);aplicar();};
+  i.onclick=async()=>{if(!desbloqueado(pessoaAtual)&&
+      await garantirDesbloqueio(pessoaAtual)){
+      renderPessoa();
+      const novo=document.querySelector('[data-texto="'+i.dataset.texto+'"]');
+      if(novo&&novo.focus)novo.focus();}};});}
 function renderLista(){const p=pessoaObj(),done=estado.pessoas[p.id].done;
   const mes=+fMes.value,busca=document.getElementById("fBusca").value.trim().toLowerCase(),
     pend=document.getElementById("fPend").checked;
@@ -503,12 +744,16 @@ function renderLista(){const p=pessoaObj(),done=estado.pessoas[p.id].done;
     <span class="data">${fmt(x.data)}</span><span class="sem">Semana ${x.sem}</span>
     <span class="leitura">${x.leitura}</span>
     <label class="lido"><input type="checkbox" data-dia="${x.iso}" ${feito?"checked":""} aria-label="Marcar ${x.leitura} como lido"> lido</label>
-    <textarea class="texto" data-texto="${x.iso}" placeholder="✨ Texto sobre a leitura (de ${x.leitura.replace("*","")})">${esc(estado.pessoas[p.id].texto[x.iso])}</textarea>
+    <textarea class="texto ${desbloqueado(p.id)?"":"bloqueado"}" data-texto="${x.iso}" ${desbloqueado(p.id)?"":"readonly"} placeholder="${desbloqueado(p.id)?"✨ Texto sobre a leitura (de "+x.leitura.replace("*","")+")":"🔒 Toque aqui e digite a senha de "+p.nome+" para escrever"}">${esc(estado.pessoas[p.id].texto[x.iso])}</textarea>
     </div>`;});
   el.innerHTML=html||"<p>Nenhuma leitura encontrada com esses filtros. Limpe a busca ou escolha outro mês.</p>";
-  el.querySelectorAll("[data-dia]").forEach(c=>c.onchange=()=>{
-    marcarLeitura(pessoaAtual,c.dataset.dia,c.checked);
-    c.closest(".row").classList.toggle("feito",c.checked);
+  el.querySelectorAll("[data-dia]").forEach(c=>c.onchange=async()=>{
+    const desejado=c.checked;
+    if(!(await garantirDesbloqueio(pessoaAtual))){
+      c.checked=!desejado; // sem a senha dela, nada muda
+      renderPessoa();return;}
+    marcarLeitura(pessoaAtual,c.dataset.dia,desejado);
+    c.closest(".row").classList.toggle("feito",desejado);
     renderProgresso();
     if(diaHoje&&c.dataset.dia===diaHoje.iso)renderPessoa();});
   ligarTextos();}
@@ -529,12 +774,28 @@ document.getElementById("btnIrHoje").onclick=()=>{
   if(linha)linha.scrollIntoView({behavior:"smooth",block:"center"});};
 // Importar JSON antigo (restauração, nas Estatísticas)
 document.getElementById("importar").onchange=e=>{const f=e.target.files[0];if(!f)return;
-  f.text().then(t=>{try{estado=normalizar(JSON.parse(t));salvar();
-    if(SYNC)PESSOAS.forEach(p=>DIAS.forEach(x=>{
+  f.text().then(t=>{try{const importado=normalizar(JSON.parse(t));
+    if(!SYNC){estado=importado;salvar();mostrar(abaAtual);
+      alert("Progresso importado!");return;}
+    // Com sincronização, importar é gravar: só entra quem está
+    // desbloqueado neste aparelho (a senha protege cada pessoa).
+    const comDados=PESSOAS.filter(p=>DIAS.some(x=>
+      importado.pessoas[p.id].done[x.iso]||importado.pessoas[p.id].texto[x.iso]));
+    const liberados=comDados.filter(p=>desbloqueado(p.id));
+    const barrados=comDados.filter(p=>!desbloqueado(p.id));
+    if(!liberados.length){
+      alert("Nada foi importado: desbloqueie primeiro a(s) pessoa(s) do arquivo ("+
+        barrados.map(p=>p.nome).join(", ")+") com a senha dela(s).");return;}
+    liberados.forEach(p=>{estado.pessoas[p.id]=importado.pessoas[p.id];});
+    salvar();
+    liberados.forEach(p=>DIAS.forEach(x=>{
       if(estado.pessoas[p.id].done[x.iso]||estado.pessoas[p.id].texto[x.iso])
         enfileirar(p.id,x.iso);}));
     mostrar(abaAtual);
-    alert("Progresso importado!");}catch(_){alert("Arquivo inválido.");}});};
+    alert("Progresso importado para: "+liberados.map(p=>p.nome).join(", ")+"."+
+      (barrados.length?" Não importado (sem desbloqueio neste aparelho): "+
+        barrados.map(p=>p.nome).join(", ")+".":""));
+  }catch(_){alert("Arquivo inválido.");}});};
 // Estatísticas com filtro
 const filtroStats=document.getElementById("filtroStats");
 filtroStats.innerHTML='<option value="familia">Família (todos)</option>'+
