@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plano de Leitura Bíblica 2027 — Família</title>
+<meta name="description" content="Plano de leitura bíblica anual 2027 para Ewerton, Benjamin, Laís, Letícia e Jacqueline.">
+<style>
+:root{--bg:#0F2A2E;--card:#16363b;--gold:#D9A441;--txt:#f2ead8;--mut:#b8c4c0;--ok:#7fc97f;--warn:#e0b34c;--bad:#ff8a70;--accent:#D9A441}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--txt)}
+header{padding:20px 16px 4px;text-align:center}h1{color:var(--gold);margin:0;font-size:1.5rem}.sub{color:var(--mut);font-size:.9rem;max-width:760px;margin:6px auto}
+nav{display:flex;gap:8px;justify-content:center;padding:12px;flex-wrap:wrap;position:sticky;top:0;background:var(--bg);z-index:5}
+nav button,.btn{background:var(--card);color:var(--txt);border:1px solid var(--pc,var(--gold));border-radius:999px;padding:8px 16px;cursor:pointer;font-size:.95rem}
+nav button.on{background:var(--pc,var(--gold));color:#0F2A2E;font-weight:700}
+main{max-width:940px;margin:auto;padding:0 12px 40px}
+.card{background:var(--card);border-radius:14px;padding:16px;margin:12px 0;border-top:4px solid var(--pc,transparent)}
+.bar{height:14px;background:#0a1d20;border-radius:99px;overflow:hidden}.bar>i{display:block;height:100%;background:var(--pc,var(--gold));width:0}
+.row{display:flex;gap:10px;align-items:center;padding:10px;border-bottom:1px solid #ffffff1a;flex-wrap:wrap}
+.row.hoje{background:#ffffff14;border:1px solid var(--pc,var(--gold));border-radius:10px}
+.row.feito{opacity:.7}.data{font-weight:700;min-width:96px}.sem{color:var(--mut);font-size:.8rem}
+.leitura{font-size:1.05rem;flex:1;min-width:110px}input[type=checkbox]{width:22px;height:22px;accent-color:var(--pc,var(--gold))}
+input[type=text],textarea,select{background:#0a1d20;color:var(--txt);border:1px solid #ffffff33;border-radius:8px;padding:8px;font:inherit}
+.texto{width:100%;min-height:38px;resize:vertical}label{font-size:.85rem;color:var(--mut)}
+table{width:100%;border-collapse:collapse;font-size:.9rem}th,td{padding:6px 4px;border-bottom:1px solid #ffffff1a;text-align:center}
+th{color:var(--gold)}.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad);font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.num{font-size:1.6rem;color:var(--pc,var(--gold));font-weight:800}
+.pessoa{cursor:pointer;text-align:left;width:100%}.pessoa h3{margin:0 0 6px;color:var(--pc)}
+canvas{width:100%;height:auto;background:#0a1d20;border-radius:10px}
+.nota{font-size:.85rem;color:var(--mut)}.oculto{display:none}.scroll{overflow-x:auto}
+#syncBar{display:flex;gap:10px;align-items:center;justify-content:center;padding:4px 12px 10px;flex-wrap:wrap;font-size:.88rem;color:var(--mut)}
+#syncStatus.ok{color:var(--ok)}#syncStatus.erro{color:var(--bad);font-weight:700}
+#portao{position:fixed;inset:0;background:#0F2A2Eee;z-index:50;display:flex;align-items:center;justify-content:center;padding:16px}
+#portao .caixa{background:var(--card);border-radius:14px;padding:24px;max-width:360px;width:100%;text-align:center}
+#portao input{width:100%;margin:12px 0;text-align:center}
+.avatar{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:50%;background:var(--pc,var(--gold));color:#0F2A2E;font-weight:800;flex:none}
+.rankRow{display:flex;gap:10px;align-items:center;padding:10px;border-bottom:1px solid #ffffff1a;flex-wrap:wrap}
+.rankRow.eu{background:#ffffff14;border:1px solid var(--gold);border-radius:10px}
+.pos{font-size:1.3rem;font-weight:800;min-width:44px;text-align:center}
+.pts{font-size:1.25rem;font-weight:800;color:var(--pc,var(--gold))}
+.badge{display:inline-block;background:#0a1d20;border:1px solid #ffffff33;border-radius:999px;padding:2px 9px;margin:2px;font-size:.78rem}
+.hojeGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.hojeItem{background:#0a1d20;border-radius:10px;padding:10px;text-align:center;border-top:4px solid var(--pc)}
+footer{text-align:center;color:var(--mut);font-size:.82rem;padding:0 16px 28px}
+@media(max-width:600px){.data{min-width:80px}h1{font-size:1.25rem}nav button{padding:7px 12px;font-size:.88rem}}
+</style></head><body>
+<header><h1>📖 Plano de Leitura Bíblica 2027</h1>
+<div class="sub">Bíblia inteira em 365 dias · 01/01/2027 a 31/12/2027 · “Antes, seguindo a verdade em amor, cresçamos em tudo naquele que é a cabeça, Cristo.” Efésios 4:15<br>Ninguém fica para trás 👨‍👩‍👧‍👦</div></header>
+<nav id="nav"></nav>
+<div id="syncBar"><span id="syncStatus">…</span><button class="btn" id="btnAtualizar" style="padding:4px 14px">↻ Atualizar</button></div>
+<div id="portao" class="oculto"><div class="caixa"><h3>📖 Plano de Leitura 2027</h3>
+<p class="nota">Digite o código da família para entrar. Ele fica guardado neste aparelho.</p>
+<input type="password" id="codigoFamilia" placeholder="Código da família" autocomplete="off">
+<button class="btn" id="btnEntrar" style="width:100%">Entrar</button>
+<p class="nota bad" id="codigoErro"></p></div></div>
+<main>
+<section id="aba-dashboard">
+ <div class="card"><div id="dashHoje"></div><div id="painelHoje"></div><div id="dashFamilia"></div></div>
+ <div class="card"><h3>🏆 Ranking da família</h3><div id="dashRanking"></div>
+ <p class="nota" id="minhaPosicao"></p>
+ <label>Quem é você neste aparelho? <select id="quemSouEu"></select></label></div>
+ <div class="card"><h3>🎮 Como pontua</h3><div id="regrasJogo"></div></div>
+ <div class="card"><h3>Como está cada um</h3><div class="grid" id="dashPessoas"></div>
+ <p class="nota">Toque num cartão para abrir a aba da pessoa.</p></div>
+ <div class="card"><h3>Comparativo por mês (% do mês concluído)</h3><div class="scroll" id="dashMes"></div></div>
+ <div class="card"><h3>Comparativo por Semana (% da semana concluído)</h3><div class="scroll" id="dashSem"></div>
+ <p class="nota">A semana começa no domingo. A Semana 1 é a que contém 01/01/2027 e começa no domingo 27/12/2026.</p></div>
+ <div class="card"><h3>Backup do progresso (JSON)</h3>
+ <p class="nota">Com a sincronização configurada (Supabase), as marcações e textos são salvos na nuvem e aparecem para toda a família. Sem configuração, ficam só neste navegador (modo local). Use <b>Exportar</b> para backup em JSON e <b>Importar</b> para restaurar; ao importar com sincronização ativa, os dados importados também são enviados para a nuvem.</p>
+ <button class="btn" id="exportar">⬇ Exportar tudo (JSON)</button>
+ <label class="btn" style="display:inline-block">⬆ Importar JSON <input type="file" id="importar" accept=".json,application/json" class="oculto"></label></div>
+</section>
+<section id="aba-pessoa" class="oculto">
+ <div class="card" id="pessoaCard"><div id="pessoaHoje"></div>
+ <p><b id="pessoaProgTitulo"></b> <span id="progTxt"></span></p><div class="bar"><i id="progBar"></i></div>
+ <p class="nota">Correções aplicadas ao folheto impresso (marcadas com *): 30/01 Ex 36-37 · 20/05 Ne 1-5 (inclui Neemias 5) · 17/06 Sl 49-53 e 23/06 Sl 79-83 (sem repetir Salmo 48 e 78) · 30/11 2Co 5-8 · 30/12 Ap 20-21.</p>
+ <button class="btn" id="exportarPessoa">⬇ Exportar dados desta pessoa (JSON)</button></div>
+ <div class="card"><label>Mês <select id="fMes"><option value="0">Todos</option></select></label>
+ <label> Buscar livro <input type="text" id="fBusca" placeholder="ex.: Sl, Gn, João..."></label>
+ <label><input type="checkbox" id="fPend"> só pendentes</label></div>
+ <div class="card" id="lista"></div>
+</section>
+<section id="aba-stats" class="oculto">
+ <div class="card"><label>Ver estatísticas de <select id="filtroStats"></select></label></div>
+ <div class="card"><div class="grid" id="cardsStats"></div></div>
+ <div class="card"><h3>🏆 Ranking da família</h3><div id="statsRanking"></div></div>
+ <div class="card"><h3>Pontos acumulados ao longo do ano</h3><canvas id="cvPontos" width="860" height="320"></canvas></div>
+ <div class="card"><h3>Progresso acumulado × esperado</h3><canvas id="cvLinha" width="860" height="320"></canvas></div>
+ <div class="card"><h3 id="tituloMes">Leituras concluídas por mês</h3><canvas id="cvMes" width="860" height="300"></canvas></div>
+ <div class="card"><h3>Comparativo por mês (% do mês concluído)</h3><div class="scroll" id="statsMes"></div></div>
+ <div class="card"><h3>Comparativo por Semana (% da semana concluído)</h3><div class="scroll" id="statsSem"></div></div>
+</section>
+</main>
+<footer>Plano de leitura bíblica 2027 · semana começando no domingo · sincronização da família via Supabase (ou modo local), com backup em JSON.</footer>
+<script src="config.js"></script>
+<script>
+const MESES=[["Gn 1-3", "Gn 4-6", "Gn 7-9", "Gn 10-12", "Gn 13-16", "Gn 17-19", "Gn 20-22", "Gn 23-24", "Gn 25-27", "Gn 28-30", "Gn 31-32", "Gn 33-35", "Gn 36-37", "Gn 38-40", "Gn 41-42", "Gn 43-45", "Gn 46-47", "Gn 48-50", "Ex 1-4", "Ex 5-7", "Ex 8-10", "Ex 11-13", "Ex 14-16", "Ex 17-20", "Ex 21-23", "Ex 24-26", "Ex 27-29", "Ex 30-32", "Ex 33-35", "Ex 36-37*", "Ex 38-40"], ["Lv 1-4", "Lv 5-7", "Lv 8-10", "Lv 11-13", "Lv 14-15", "Lv 16-18", "Lv 19-21", "Lv 22-23", "Lv 24-25", "Lv 26-27", "Nm 1-2", "Nm 3-4", "Nm 5-7", "Nm 8-10", "Nm 11-13", "Nm 14-15", "Nm 16-18", "Nm 19-21", "Nm 22-24", "Nm 25-26", "Nm 27-29", "Nm 30-32", "Nm 33-34", "Nm 35-36", "Dt 1-2", "Dt 3-4", "Dt 5-7", "Dt 8-11"], ["Dt 12-14", "Dt 15-18", "Dt 19-22", "Dt 23-26", "Dt 27-28", "Dt 29-31", "Dt 32-34", "Js 1-4", "Js 5-8", "Js 9-11", "Js 12-14", "Js 15-16", "Js 17-19", "Js 20-22", "Js 23-24", "Jz 1-3", "Jz 4-6", "Jz 7-9", "Jz 10-12", "Jz 13-16", "Jz 17-19", "Jz 20-21", "Rt 1-4", "1Sm 1-3", "1Sm 4-7", "1Sm 8-10", "1Sm 11-14", "1Sm 15-17", "1Sm 18-20", "1Sm 21-24", "1Sm 25-27"], ["1Sm 28-31", "2Sm 1-3", "2Sm 4-7", "2Sm 8-11", "2Sm 12-14", "2Sm 15-17", "2Sm 18-19", "2Sm 20-22", "2Sm 23-24", "1Re 1-2", "1Re 3-5", "1Re 6-7", "1Re 8-9", "1Re 10-11", "1Re 12-14", "1Re 15-17", "1Re 18-20", "1Re 21-22", "2Re 1-4", "2Re 5-7", "2Re 8-10", "2Re 11-14", "2Re 15-17", "2Re 18-19", "2Re 20-23", "2Re 24-25", "1Cr 1-2", "1Cr 3-5", "1Cr 6", "1Cr 7-8"], ["1Cr 9-11", "1Cr 12-15", "1Cr 16-18", "1Cr 19-22", "1Cr 23-25", "1Cr 26-29", "2Cr 1-4", "2Cr 5-7", "2Cr 8-11", "2Cr 12-15", "2Cr 16-19", "2Cr 20-23", "2Cr 24-26", "2Cr 27-29", "2Cr 30-32", "2Cr 33-36", "Ed 1-2", "Ed 3-6", "Ed 7-10", "Ne 1-5*", "Ne 6-7", "Ne 8-10", "Ne 11-13", "Et 1-4", "Et 5-10", "Jó 1-2", "Jó 3-5", "Jó 6-8", "Jó 9-11", "Jó 12-15", "Jó 16-20"], ["Jó 21-25", "Jó 26-28", "Jó 29-31", "Jó 32-34", "Jó 35-37", "Jó 38-40", "Jó 41-42", "Sl 1-7", "Sl 8-14", "Sl 15-18", "Sl 19-23", "Sl 24-29", "Sl 30-34", "Sl 35-37", "Sl 38-42", "Sl 43-48", "Sl 49-53*", "Sl 54-59", "Sl 60-66", "Sl 67-69", "Sl 70-73", "Sl 74-78", "Sl 79-83*", "Sl 84-89", "Sl 90-94", "Sl 95-102", "Sl 103-105", "Sl 106-107", "Sl 108-113", "Sl 114-118"], ["Sl 119", "Sl 120-130", "Sl 131-136", "Sl 137-143", "Sl 144-148", "Sl 149-150", "Pv 1-3", "Pv 4-6", "Pv 7-9", "Pv 10-12", "Pv 13-15", "Pv 16-18", "Pv 19-21", "Pv 22-24", "Pv 25-27", "Pv 28-31", "Ec 1-4", "Ec 5-8", "Ec 9-12", "Ct 1-5", "Ct 6-8", "Is 1-3", "Is 4-7", "Is 8-10", "Is 11-14", "Is 15-20", "Is 21-24", "Is 25-28", "Is 29-32", "Is 33-36", "Is 37-40"], ["Is 41-43", "Is 44-47", "Is 48-51", "Is 52-57", "Is 58-62", "Is 63-66", "Jr 1-3", "Jr 4-6", "Jr 7-9", "Jr 10-13", "Jr 14-17", "Jr 18-22", "Jr 23-25", "Jr 26-29", "Jr 30-32", "Jr 33-36", "Jr 37-40", "Jr 41-44", "Jr 45-48", "Jr 49-50", "Jr 51-52", "Lm 1-3", "Lm 4-5", "Ez 1-4", "Ez 5-8", "Ez 9-12", "Ez 13-16", "Ez 17-20", "Ez 21-23", "Ez 24-27", "Ez 28-30"], ["Ez 31-33", "Ez 34-36", "Ez 37-39", "Ez 40-42", "Ez 43-45", "Ez 46-48", "Dn 1-3", "Dn 4-6", "Dn 7-9", "Dn 10-12", "Os 1-5", "Os 6-10", "Os 11-14", "Jl 1-3", "Am 1-5", "Am 6-9", "Ob 1", "Jn 1-4", "Mq 1-7", "Na 1-3", "Hc 1-3", "Sf 1-3", "Ag 1-2", "Zc 1-6", "Zc 7-11", "Zc 12-14", "Ml 1-4", "Mt 1-4", "Mt 5-6", "Mt 7-9"], ["Mt 10-11", "Mt 12-13", "Mt 14-15", "Mt 16-18", "Mt 19-21", "Mt 22-23", "Mt 24-25", "Mt 26", "Mt 27-28", "Mc 1-2", "Mc 3-4", "Mc 5-6", "Mc 7-8", "Mc 9-10", "Mc 11-12", "Mc 13-14", "Mc 15-16", "Lc 1", "Lc 2-3", "Lc 4-5", "Lc 6-7", "Lc 8-9", "Lc 10-11", "Lc 12-13", "Lc 14-16", "Lc 17-18", "Lc 19-20", "Lc 21-22", "Lc 23-24", "Jo 1-2", "Jo 3-4"], ["Jo 5-6", "Jo 7-8", "Jo 9-10", "Jo 11-12", "Jo 13-15", "Jo 16-18", "Jo 19-21", "At 1-2", "At 3-5", "At 6-7", "At 8-9", "At 10-11", "At 12-13", "At 14-16", "At 17-19", "At 20-21", "At 22-24", "At 25-28", "Rm 1-3", "Rm 4-7", "Rm 8-9", "Rm 10-12", "Rm 13-16", "1Co 1-4", "1Co 5-7", "1Co 8-10", "1Co 11-13", "1Co 14-16", "2Co 1-4", "2Co 5-8*"], ["2Co 9-13", "Gl 1-3", "Gl 4-6", "Ef 1-4", "Ef 5-6", "Fp 1-4", "Cl 1-4", "1Ts 1-5", "2Ts 1-3", "1Tm 1-6", "2Tm 1-4", "Tt 1-3", "Fm 1", "Hb 1-5", "Hb 6-9", "Hb 10-11", "Hb 12-13", "Tg 1-5", "1Pe 1-3", "1Pe 4-5", "2Pe 1-3", "1Jo 1-5", "2Jo 1", "3Jo 1", "Jd 1", "Ap 1-4", "Ap 5-9", "Ap 10-14", "Ap 15-19", "Ap 20-21*", "Ap 22"]];
+const NOMES=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+const PESSOAS=[
+ {id:"ewerton",nome:"Ewerton",cor:"#D9A441"},
+ {id:"benjamin",nome:"Benjamin",cor:"#4DA3FF"},
+ {id:"lais",nome:"Laís",cor:"#FF7EB6"},
+ {id:"leticia",nome:"Letícia",cor:"#C39BFF"},
+ {id:"jacqueline",nome:"Jacqueline",cor:"#F2C94C"}];
+const DIAS=[];
+MESES.forEach((mes,mi)=>mes.forEach((leitura,di)=>{
+  const d=new Date(2027,mi,di+1);
+  DIAS.push({data:d,mes:mi,dia:di+1,leitura,
+    iso:d.getFullYear()+"-"+String(mi+1).padStart(2,"0")+"-"+String(di+1).padStart(2,"0")});
+}));
+// Semana começando no domingo: Semana 1 contém 01/01/2027 e começa em 27/12/2026.
+const INICIO_SEMANA_1=new Date(2026,11,27);
+DIAS.forEach(x=>x.sem=Math.floor((x.data-INICIO_SEMANA_1)/(7*864e5))+1);
+function capitulos(leitura){const r=leitura.replace("*","").split(" ").pop();
+  if(r.includes("-")){const[a,b]=r.split("-").map(Number);return b-a+1;}return 1;}
+const TOTAL_CAPS=DIAS.reduce((s,x)=>s+capitulos(x.leitura),0);
+// Estado: {versao:2,pessoas:{id:{done:{iso:true},texto:{iso:"..."}}}}
+function estadoVazio(){const e={versao:3,pessoas:{}};
+  PESSOAS.forEach(p=>e.pessoas[p.id]={done:{},texto:{},feitoEm:{}});return e;}
+function normalizar(e){const base=estadoVazio();if(!e||typeof e!=="object")return base;
+  if(e.pessoas){PESSOAS.forEach(p=>{const q=e.pessoas[p.id]||{};
+    base.pessoas[p.id]={done:q.done||{},texto:q.texto||{},feitoEm:q.feitoEm||{}};});return base;}
+  if(e.done){ // formato antigo: done por pessoa + minuto (de Ewerton)
+    PESSOAS.forEach(p=>base.pessoas[p.id].done=e.done[p.id]||{});
+    base.pessoas.ewerton.texto=e.minuto||{};return base;}
+  if(e.pessoa&&e.dados&&base.pessoas[e.pessoa]){ // exportação de uma pessoa
+    base.pessoas[e.pessoa]={done:e.dados.done||{},texto:e.dados.texto||{},feitoEm:e.dados.feitoEm||{}};
+    const atual=carregar();PESSOAS.forEach(p=>{if(p.id!==e.pessoa)base.pessoas[p.id]=atual.pessoas[p.id];});
+    return base;}
+  return base;}
+function carregar(){try{return normalizar(JSON.parse(
+  localStorage.getItem("planoBiblia2027v2")||localStorage.getItem("planoBiblia2027")||"null"));}
+  catch(_){return estadoVazio();}}
+let estado=carregar();
+function salvar(){localStorage.setItem("planoBiblia2027v2",JSON.stringify(estado));}
+// ===== Sincronização com Supabase (REST via fetch, sem biblioteca externa) =====
+// Sem config.js preenchido, a página funciona em modo local (localStorage).
+const CFG=window.PLANO_CONFIG||{};
+const SYNC=!!(CFG.SUPABASE_URL&&CFG.SUPABASE_ANON_KEY&&
+  !/SEU-PROJETO|SUA-CHAVE/.test(CFG.SUPABASE_URL+CFG.SUPABASE_ANON_KEY));
+const DIA_POR_ISO={};DIAS.forEach((x,i)=>DIA_POR_ISO[x.iso]=i+1);
+const ISO_POR_DIA={};DIAS.forEach((x,i)=>ISO_POR_DIA[i+1]=x.iso);
+function setSync(txt,cls){const el=document.getElementById("syncStatus");
+  if(el){el.textContent=txt;el.className=cls||"";}}
+// Fila offline: registros aguardando envio, guardados no aparelho.
+function fila(){try{return JSON.parse(localStorage.getItem("planoBiblia2027fila")||"[]");}catch(_){return[];}}
+function salvarFila(f){localStorage.setItem("planoBiblia2027fila",JSON.stringify(f));}
+function registroDe(pessoa,iso){return{pessoa,dia:DIA_POR_ISO[iso],
+  feito:!!estado.pessoas[pessoa].done[iso],
+  texto:estado.pessoas[pessoa].texto[iso]||"",
+  feito_em:estado.pessoas[pessoa].feitoEm[iso]||null};}
+function enfileirar(pessoa,iso){if(!SYNC)return;
+  const f=fila().filter(r=>!(r.pessoa===pessoa&&r.dia===DIA_POR_ISO[iso]));
+  f.push(registroDe(pessoa,iso));salvarFila(f);enviarFila();}
+let enviando=false;
+async function enviarFila(){if(!SYNC||enviando)return;
+  const f=fila();if(!f.length)return;
+  if(!navigator.onLine){setSync("📴 sem conexão · "+f.length+" registro(s) aguardando envio","erro");return;}
+  enviando=true;setSync("⏳ salvando…");
+  try{const r=await fetch(CFG.SUPABASE_URL.replace(/\/$/,"")+"/rest/v1/registros",{
+      method:"POST",
+      headers:{apikey:CFG.SUPABASE_ANON_KEY,
+        Authorization:"Bearer "+CFG.SUPABASE_ANON_KEY,
+        "Content-Type":"application/json",
+        Prefer:"resolution=merge-duplicates,return=minimal"},
+      body:JSON.stringify(f)});
+    if(!r.ok)throw new Error("HTTP "+r.status);
+    // Remove só o que foi enviado; o que entrou na fila durante o envio fica.
+    const enviados=new Set(f.map(x=>x.pessoa+"|"+x.dia+"|"+x.feito+"|"+x.texto+"|"+x.feito_em));
+    salvarFila(fila().filter(x=>!enviados.has(x.pessoa+"|"+x.dia+"|"+x.feito+"|"+x.texto+"|"+x.feito_em)));
+    setSync("☁️ salvo às "+new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}),"ok");
+  }catch(e){setSync("⚠️ erro ao salvar ("+e.message+") · tentaremos de novo","erro");}
+  enviando=false;
+  if(fila().length&&navigator.onLine)setTimeout(enviarFila,30000);}
+async function carregarRemoto(){if(!SYNC)return;
+  setSync("⏳ carregando da nuvem…");
+  try{const r=await fetch(CFG.SUPABASE_URL.replace(/\/$/,"")+
+      "/rest/v1/registros?select=pessoa,dia,feito,texto,feito_em&limit=10000",
+      {headers:{apikey:CFG.SUPABASE_ANON_KEY,
+        Authorization:"Bearer "+CFG.SUPABASE_ANON_KEY}});
+    if(!r.ok)throw new Error("HTTP "+r.status);
+    const regs=await r.json();
+    regs.forEach(reg=>{const iso=ISO_POR_DIA[reg.dia];
+      if(!iso||!estado.pessoas[reg.pessoa])return;
+      estado.pessoas[reg.pessoa].done[iso]=!!reg.feito;
+      estado.pessoas[reg.pessoa].texto[iso]=reg.texto||"";
+      if(reg.feito_em)estado.pessoas[reg.pessoa].feitoEm[iso]=reg.feito_em;
+      else delete estado.pessoas[reg.pessoa].feitoEm[iso];});
+    // Marcações locais ainda não enviadas prevalecem sobre a nuvem.
+    fila().forEach(reg=>{const iso=ISO_POR_DIA[reg.dia];if(!iso)return;
+      estado.pessoas[reg.pessoa].done[iso]=!!reg.feito;
+      estado.pessoas[reg.pessoa].texto[iso]=reg.texto||"";
+      if(reg.feito_em)estado.pessoas[reg.pessoa].feitoEm[iso]=reg.feito_em;
+      else delete estado.pessoas[reg.pessoa].feitoEm[iso];});
+    salvar();mostrar(abaAtual);
+    setSync("☁️ sincronizado às "+new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}),"ok");
+    enviarFila();
+  }catch(e){setSync("⚠️ não foi possível carregar da nuvem ("+e.message+") · mostrando dados deste aparelho","erro");}}
+window.addEventListener("online",enviarFila);
+const hoje=new Date();hoje.setHours(0,0,0,0);
+const fmt=d=>d.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"})+" "+
+  d.toLocaleDateString("pt-BR",{weekday:"short"});
+const esc=s=>String(s||"").replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
+const devidos=DIAS.filter(x=>x.data<=hoje);
+const diaHoje=DIAS.find(x=>x.data.getTime()===hoje.getTime());
+function statsPessoa(id){const done=estado.pessoas[id].done;
+  const feitos=DIAS.filter(x=>done[x.iso]);
+  const atraso=devidos.filter(x=>!done[x.iso]).length;
+  const adiant=feitos.filter(x=>x.data>hoje).length;
+  const ultima=feitos.length?feitos[feitos.length-1]:null;
+  return{feitos:feitos.length,atraso,adiant,pct:Math.round(feitos.length/365*100),
+    caps:feitos.reduce((s,x)=>s+capitulos(x.leitura),0),ultima,
+    status:atraso>0?"atrasado":(adiant>0?"adiantado":"em dia")};}
+function streak(id){const done=estado.pessoas[id].done;let s=0;
+  for(const x of devidos.slice().reverse()){
+    if(done[x.iso])s++;else if(x.data.getTime()===hoje.getTime())continue;else break;}
+  return s;}
+
+// ===== Gamificação =====
+// Regras: no dia = 100 pts; atrasada -10/dia de atraso (mínimo 10);
+// sequência: +5/dia seguido a partir do 3º dia, teto +25; texto do dia +10.
+// Sem feito_em (registro antigo/importado): tratado como no prazo, sem punir.
+const PTS={base:100,descontoDia:10,minimo:10,texto:10,streakInicio:3,streakPasso:5,streakTeto:25};
+function atrasoDias(x,feitoEm){if(!feitoEm)return 0;
+  const f=new Date(feitoEm);if(isNaN(f))return 0;f.setHours(0,0,0,0);
+  return Math.max(0,Math.round((f-x.data)/864e5));}
+function pontosLeitura(x,feitoEm,temTexto,streakLen){
+  const base=Math.max(PTS.minimo,PTS.base-PTS.descontoDia*atrasoDias(x,feitoEm));
+  const bonusStreak=streakLen>=PTS.streakInicio?
+    Math.min(PTS.streakTeto,PTS.streakPasso*(streakLen-PTS.streakInicio+1)):0;
+  return base+bonusStreak+(temTexto?PTS.texto:0);}
+// Detalhe por dia do plano: [{x,feito,pontos,streakLen}] na ordem do plano.
+function detalhePontos(id){const q=estado.pessoas[id];let seq=0;
+  return DIAS.map(x=>{const feito=!!q.done[x.iso];
+    seq=feito?seq+1:0;
+    const pontos=feito?pontosLeitura(x,q.feitoEm[x.iso],
+      !!(q.texto[x.iso]||"").trim(),seq):0;
+    return{x,feito,pontos,streakLen:seq};});}
+function totalPontos(id){return detalhePontos(id).reduce((s,d)=>s+d.pontos,0);}
+function pontosMarcadosEm(id,dataRef){const q=estado.pessoas[id];
+  return detalhePontos(id).reduce((s,d)=>{
+    const fe=q.feitoEm[d.x.iso];
+    if(!d.feito)return s;
+    const quando=fe?new Date(fe):d.x.data;quando.setHours(0,0,0,0);
+    return quando.getTime()===dataRef.getTime()?s+d.pontos:s;},0);}
+function pontosAte(id,dataRef){const q=estado.pessoas[id];
+  return detalhePontos(id).reduce((s,d)=>{
+    if(!d.feito)return s;
+    const fe=q.feitoEm[d.x.iso];
+    const quando=fe?new Date(fe):d.x.data;quando.setHours(0,0,0,0);
+    return quando<=dataRef?s+d.pontos:s;},0);}
+function ranking(){const ontem=new Date(hoje-864e5);
+  const linhas=PESSOAS.map(p=>({p,pontos:totalPontos(p.id),
+    dias:statsPessoa(p.id).feitos,seq:streak(p.id),
+    pontosOntem:pontosAte(p.id,ontem)}));
+  const ordemOntem=[...linhas].sort((a,b)=>b.pontosOntem-a.pontosOntem||b.dias-a.dias);
+  linhas.forEach(l=>l.posOntem=ordemOntem.indexOf(l)+1);
+  linhas.sort((a,b)=>b.pontos-a.pontos||b.dias-a.dias||b.seq-a.seq);
+  linhas.forEach((l,i)=>{l.pos=i+1;l.variacao=l.posOntem-l.pos;});
+  return linhas;}
+function conquistas(id){const q=estado.pessoas[id],done=q.done;
+  const feitos=DIAS.filter(x=>done[x.iso]);
+  let seq=0,maiorSeq=0;DIAS.forEach(x=>{seq=done[x.iso]?seq+1:0;
+    maiorSeq=Math.max(maiorSeq,seq);});
+  const semanaPerfeita=gruposSemana().some(([,g])=>g.length>=5&&g.every(x=>done[x.iso]));
+  const mesPerfeito=gruposMes().some(([,g])=>g.every(x=>done[x.iso]));
+  const jaAtrasou=feitos.some(x=>atrasoDias(x,q.feitoEm[x.iso])>0);
+  const recuperou=jaAtrasou&&devidos.length>0&&devidos.every(x=>done[x.iso]);
+  const textos=DIAS.filter(x=>(q.texto[x.iso]||"").trim()).length;
+  const lista=[];
+  if(feitos.length>=1)lista.push("🌱 Primeira leitura");
+  if(maiorSeq>=7)lista.push("🔥 7 dias seguidos");
+  if(maiorSeq>=30)lista.push("🏅 30 dias seguidos");
+  if(semanaPerfeita)lista.push("⭐ Semana perfeita");
+  if(mesPerfeito)lista.push("👑 Mês perfeito");
+  if(recuperou)lista.push("💪 Recuperou o atraso");
+  if(textos>=10)lista.push("✍️ 10 textos escritos");
+  return lista;}
+function iniciais(nome){return nome.split(" ").map(w=>w[0]).slice(0,2).join("").toUpperCase();}
+let euId=localStorage.getItem("planoPessoaEu")||"ewerton";
+if(!PESSOAS.some(p=>p.id===euId))euId="ewerton";
+function htmlRanking(){const med=["🥇","🥈","🥉"];
+  return ranking().map(l=>{const badges=conquistas(l.p.id);
+    const seta=l.variacao>0?`<span class="ok">▲${l.variacao}</span>`:
+      l.variacao<0?`<span class="bad">▼${-l.variacao}</span>`:'<span class="nota">—</span>';
+    return `<div class="rankRow ${l.p.id===euId?"eu":""}" style="--pc:${l.p.cor}">
+    <span class="pos">${med[l.pos-1]||l.pos+"º"}</span>
+    <span class="avatar">${iniciais(l.p.nome)}</span>
+    <span style="flex:1;min-width:130px"><b>${l.p.nome}</b>${l.p.id===euId?" (você)":""} ${seta}<br>
+    <span class="nota">${l.dias} dia(s) lidos · sequência de ${l.seq} dia(s)</span><br>
+    ${badges.map(b=>`<span class="badge">${b}</span>`).join("")}</span>
+    <span class="pts">${l.pontos} pts</span></div>`;}).join("");}
+function htmlRegras(){return `<ul style="margin:0;padding-left:20px">
+  <li>📖 Leitura marcada <b>no próprio dia</b>: <b>100 pontos</b> (adiantada também vale 100).</li>
+  <li>⏰ <b>Atrasada</b>: perde <b>10 pontos por dia</b> de atraso — 1 dia depois vale 90, 2 dias vale 80… mínimo de <b>10 pontos</b>, para o esforço nunca zerar.</li>
+  <li>🔥 <b>Sequência</b>: a partir de 3 dias seguidos, bônus de +5 por dia seguido (3º dia +5, 4º +10…), até o teto de +25.</li>
+  <li>✍️ <b>Texto do dia</b> escrito: +10 pontos.</li>
+  <li>🏆 O ranking soma tudo. Quem lê certinho todo dia fica na frente; quem recupera o atraso continua pontuando e pode subir de novo.</li></ul>`;}
+function statsFamilia(){const ss=PESSOAS.map(p=>statsPessoa(p.id));
+  const feitos=ss.reduce((s,x)=>s+x.feitos,0),caps=ss.reduce((s,x)=>s+x.caps,0);
+  return{feitos,total:365*PESSOAS.length,pct:Math.round(feitos/(365*PESSOAS.length)*100),
+    caps,totalCaps:TOTAL_CAPS*PESSOAS.length,
+    atrasados:PESSOAS.filter((p,i)=>ss[i].atraso>0).map(p=>p.nome),
+    emDia:PESSOAS.filter((p,i)=>ss[i].atraso===0).length};}
+// Navegação
+let abaAtual="dashboard",pessoaAtual="ewerton";
+const nav=document.getElementById("nav");
+nav.innerHTML='<button data-aba="dashboard" class="on">Dashboard</button>'+
+  PESSOAS.map(p=>`<button data-aba="pessoa" data-pessoa="${p.id}" style="--pc:${p.cor}">${p.nome}</button>`).join("")+
+  '<button data-aba="stats">Estatísticas</button>';
+function mostrar(aba,pessoa){abaAtual=aba;if(pessoa)pessoaAtual=pessoa;
+  nav.querySelectorAll("button").forEach(b=>b.classList.toggle("on",
+    b.dataset.aba===aba&&(aba!=="pessoa"||b.dataset.pessoa===pessoaAtual)));
+  document.getElementById("aba-dashboard").classList.toggle("oculto",aba!=="dashboard");
+  document.getElementById("aba-pessoa").classList.toggle("oculto",aba!=="pessoa");
+  document.getElementById("aba-stats").classList.toggle("oculto",aba!=="stats");
+  if(aba==="dashboard")renderDashboard();
+  if(aba==="pessoa")renderPessoa();
+  if(aba==="stats")desenharStats();
+  window.scrollTo({top:0});}
+nav.querySelectorAll("button").forEach(b=>b.onclick=()=>mostrar(b.dataset.aba,b.dataset.pessoa));
+// Dashboard
+function tabelaComparativa(grupos){let html="<table><tr><th></th>"+
+  PESSOAS.map(p=>`<th style="color:${p.cor}">${p.nome}</th>`).join("")+"<th>Família</th></tr>";
+  grupos.forEach(([rot,grupo])=>{let fFam=0;
+    html+=`<tr><td><b>${rot}</b></td>`+PESSOAS.map(p=>{
+      const f=grupo.filter(x=>estado.pessoas[p.id].done[x.iso]).length;fFam+=f;
+      const pct=grupo.length?Math.round(f/grupo.length*100):0;
+      const dev=grupo.filter(x=>x.data<=hoje);
+      const atraso=dev.some(x=>!estado.pessoas[p.id].done[x.iso]);
+      return `<td class="${pct===100?"ok":(atraso&&dev.length?"bad":"warn")}">${pct}%</td>`;}).join("")+
+      `<td>${grupo.length?Math.round(fFam/(grupo.length*PESSOAS.length)*100):0}%</td></tr>`;});
+  return html+"</table>";}
+const gruposMes=()=>NOMES.map((n,mi)=>[n.slice(0,3),DIAS.filter(x=>x.mes===mi)]);
+const gruposSemana=()=>[...new Set(DIAS.map(x=>x.sem))].map(s=>["Semana "+s,DIAS.filter(x=>x.sem===s)]);
+function renderDashboard(){const f=statsFamilia();
+  document.getElementById("dashHoje").innerHTML=diaHoje?
+    `<h3>Hoje, ${fmt(diaHoje.data)} · Semana ${diaHoje.sem}</h3>
+     <p class="leitura">📖 Leitura de hoje: <b>${diaHoje.leitura}</b></p>
+     <p class="nota">O texto do Minuto com a Palavra de hoje vem de dentro de ${diaHoje.leitura.replace("*","")}.</p>`
+    :"<h3>Fora do período do plano (2027)</h3>";
+  const agora=new Date();
+  const restamH=Math.max(0,Math.floor((new Date(hoje.getTime()+864e5)-agora)/36e5));
+  document.getElementById("painelHoje").innerHTML=diaHoje?
+    `<h3>⚡ Hoje: quem já leu?</h3><div class="hojeGrid">`+
+    PESSOAS.map(p=>{const leu=!!estado.pessoas[p.id].done[diaHoje.iso];
+      const pts=pontosMarcadosEm(p.id,hoje);
+      return `<div class="hojeItem" style="--pc:${p.cor}">
+      <span class="avatar">${iniciais(p.nome)}</span>
+      <div><b>${p.nome}</b></div>
+      <div style="font-size:1.4rem">${leu?"✅":"⏳"}</div>
+      <div>${leu?"já leu hoje":"ainda não leu"}</div>
+      <div class="pts">${pts} pts hoje</div></div>`;}).join("")+`</div>
+    <p class="nota">⏰ Marcar a leitura de hoje vale <b>100 pontos</b>; amanhã já vale 90. Faltam cerca de ${restamH}h para virar o dia.</p>`
+    :"<p class=\"nota\">Fora do período do plano (2027).</p>";
+  document.getElementById("dashRanking").innerHTML=htmlRanking();
+  document.getElementById("regrasJogo").innerHTML=htmlRegras();
+  const minha=ranking().find(l=>l.p.id===euId);
+  document.getElementById("minhaPosicao").innerHTML=
+    `🎯 <b>Você (${minha.p.nome}) está em ${minha.pos}º lugar</b> com ${minha.pontos} pontos.`;
+  const selEu=document.getElementById("quemSouEu");
+  selEu.innerHTML=PESSOAS.map(p=>`<option value="${p.id}" ${p.id===euId?"selected":""}>${p.nome}</option>`).join("");
+  selEu.onchange=()=>{euId=selEu.value;localStorage.setItem("planoPessoaEu",euId);renderDashboard();};
+  document.getElementById("dashFamilia").innerHTML=
+    `<p><b>Família:</b> ${f.feitos} de ${f.total} leituras (${f.pct}%) · ${f.caps} de ${f.totalCaps} capítulos ·
+     ${f.emDia} de ${PESSOAS.length} em dia${f.atrasados.length?` · <span class="bad">⚠️ atrasado(s): ${f.atrasados.join(", ")}</span>`:' · <span class="ok">ninguém para trás 🎉</span>'}</p>
+     <div class="bar"><i style="width:${f.pct}%"></i></div>`;
+  document.getElementById("dashPessoas").innerHTML=PESSOAS.map(p=>{const s=statsPessoa(p.id);
+    const cls=s.status==="atrasado"?"bad":(s.status==="adiantado"?"ok":"warn");
+    const txt=s.status==="atrasado"?`⚠️ atrasado ${s.atraso} dia(s)`:s.status;
+    return `<button class="card pessoa" style="--pc:${p.cor}" data-ir="${p.id}">
+      <h3>${p.nome}</h3><div class="num">${s.pct}%</div>
+      <div>${s.feitos} de 365 dias · ${s.caps} capítulos</div>
+      <div class="pts">${totalPontos(p.id)} pts</div>
+      <div>Sequência: ${streak(p.id)} dia(s)</div>
+      <div>${conquistas(p.id).map(b=>`<span class="badge">${b}</span>`).join("")}</div>
+      <div class="${cls}">${txt}</div>
+      <div class="nota">Última leitura: ${s.ultima?fmt(s.ultima.data)+" · "+s.ultima.leitura:"nenhuma ainda"}</div>
+      <div class="bar"><i style="width:${s.pct}%"></i></div></button>`;}).join("");
+  document.querySelectorAll("[data-ir]").forEach(b=>b.onclick=()=>mostrar("pessoa",b.dataset.ir));
+  document.getElementById("dashMes").innerHTML=tabelaComparativa(gruposMes());
+  document.getElementById("dashSem").innerHTML=tabelaComparativa(gruposSemana());}
+// Aba de pessoa
+const fMes=document.getElementById("fMes");
+NOMES.forEach((n,i)=>fMes.innerHTML+=`<option value="${i+1}">${n}</option>`);
+function pessoaObj(){return PESSOAS.find(p=>p.id===pessoaAtual);}
+function renderPessoa(){const p=pessoaObj();
+  document.getElementById("aba-pessoa").style.setProperty("--pc",p.cor);
+  document.getElementById("pessoaHoje").innerHTML=diaHoje?
+    `<h3 style="color:${p.cor}">${p.nome} · hoje, ${fmt(diaHoje.data)} · Semana ${diaHoje.sem}</h3>
+     <p class="leitura">📖 <b>${diaHoje.leitura}</b></p>
+     <label>✨ Texto sobre a leitura de hoje — o Minuto com a Palavra vem de dentro de ${diaHoje.leitura.replace("*","")}:</label>
+     <textarea class="texto" data-texto="${diaHoje.iso}" placeholder="Versículo e texto de ${p.nome} a partir de ${diaHoje.leitura.replace("*","")}...">${esc(estado.pessoas[p.id].texto[diaHoje.iso])}</textarea>`
+    :`<h3 style="color:${p.cor}">${p.nome}</h3><p>Fora do período do plano (2027).</p>`;
+  document.getElementById("pessoaProgTitulo").textContent="Progresso de "+p.nome+":";
+  renderProgresso();renderLista();}
+const timersTexto={};
+function ligarTextos(){document.querySelectorAll("[data-texto]").forEach(i=>{
+  const aplicar=()=>{estado.pessoas[pessoaAtual].texto[i.dataset.texto]=i.value;salvar();
+    document.querySelectorAll('[data-texto="'+i.dataset.texto+'"]').forEach(o=>{if(o!==i)o.value=i.value;});
+    enfileirar(pessoaAtual,i.dataset.texto);};
+  i.oninput=()=>{clearTimeout(timersTexto[i.dataset.texto]);
+    timersTexto[i.dataset.texto]=setTimeout(aplicar,800);};
+  i.onchange=()=>{clearTimeout(timersTexto[i.dataset.texto]);aplicar();};});}
+function renderLista(){const p=pessoaObj(),done=estado.pessoas[p.id].done;
+  const mes=+fMes.value,busca=document.getElementById("fBusca").value.trim().toLowerCase(),
+    pend=document.getElementById("fPend").checked;
+  const el=document.getElementById("lista");let html="";
+  DIAS.filter(x=>(!mes||x.mes===mes-1)&&(!busca||x.leitura.toLowerCase().includes(busca))&&(!pend||!done[x.iso]))
+  .forEach(x=>{const feito=!!done[x.iso];
+    html+=`<div class="row ${x.data.getTime()===hoje.getTime()?"hoje":""} ${feito?"feito":""}">
+    <span class="data">${fmt(x.data)}</span><span class="sem">Semana ${x.sem}</span>
+    <span class="leitura">${x.leitura}</span>
+    <label><input type="checkbox" data-dia="${x.iso}" ${feito?"checked":""}> lido</label>
+    <textarea class="texto" data-texto="${x.iso}" placeholder="✨ Texto sobre a leitura (de ${x.leitura.replace("*","")})">${esc(estado.pessoas[p.id].texto[x.iso])}</textarea>
+    </div>`;});
+  el.innerHTML=html||"<p>Nenhuma leitura encontrada.</p>";
+  el.querySelectorAll("[data-dia]").forEach(c=>c.onchange=()=>{
+    estado.pessoas[pessoaAtual].done[c.dataset.dia]=c.checked;
+    if(c.checked)estado.pessoas[pessoaAtual].feitoEm[c.dataset.dia]=new Date().toISOString();
+    else delete estado.pessoas[pessoaAtual].feitoEm[c.dataset.dia];
+    salvar();
+    enfileirar(pessoaAtual,c.dataset.dia);renderProgresso();});
+  ligarTextos();}
+function renderProgresso(){const s=statsPessoa(pessoaAtual);
+  document.getElementById("progTxt").textContent=
+    `${totalPontos(pessoaAtual)} pts · ${s.feitos} de 365 dias (${s.pct}%) · ${s.caps} capítulos · sequência de ${streak(pessoaAtual)} dia(s) · ${s.atraso} dia(s) atrasado(s)`;
+  document.getElementById("progBar").style.width=s.pct+"%";}
+[fMes,document.getElementById("fBusca"),document.getElementById("fPend")]
+  .forEach(e=>e.addEventListener("input",renderLista));
+// Exportar / importar JSON
+function baixarJSON(obj,nome){const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(obj,null,2)],{type:"application/json"}));
+  a.download=nome;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}
+document.getElementById("exportar").onclick=()=>
+  baixarJSON(estado,"progresso-leitura-biblica-2027.json");
+document.getElementById("exportarPessoa").onclick=()=>{const p=pessoaObj();
+  baixarJSON({versao:2,pessoa:p.id,nome:p.nome,dados:estado.pessoas[p.id]},
+    "progresso-"+p.id+"-2027.json");};
+document.getElementById("importar").onchange=e=>{const f=e.target.files[0];if(!f)return;
+  f.text().then(t=>{try{estado=normalizar(JSON.parse(t));salvar();
+    if(SYNC)PESSOAS.forEach(p=>DIAS.forEach(x=>{
+      if(estado.pessoas[p.id].done[x.iso]||estado.pessoas[p.id].texto[x.iso])
+        enfileirar(p.id,x.iso);}));
+    mostrar(abaAtual);
+    alert("Progresso importado!");}catch(_){alert("Arquivo inválido.");}});};
+// Estatísticas com filtro
+const filtroStats=document.getElementById("filtroStats");
+filtroStats.innerHTML='<option value="familia">Família (todos)</option>'+
+  PESSOAS.map(p=>`<option value="${p.id}">${p.nome}</option>`).join("");
+filtroStats.onchange=desenharStats;
+function desenharStats(){const sel=filtroStats.value;
+  const pessoasSel=sel==="familia"?PESSOAS:PESSOAS.filter(p=>p.id===sel);
+  const cor=sel==="familia"?"#D9A441":pessoasSel[0].cor;
+  document.getElementById("aba-stats").style.setProperty("--pc",cor);
+  let cards;
+  if(sel==="familia"){const f=statsFamilia();
+    cards=[["Leituras da família",f.feitos+"/"+f.total],["Concluído",f.pct+"%"],
+      ["Capítulos lidos",f.caps+" de "+f.totalCaps],
+      ["Em dia",f.emDia+" de "+PESSOAS.length],
+      ["Atrasado(s)",f.atrasados.length?f.atrasados.join(", "):"ninguém"],
+      ["Esperado até hoje",(devidos.length*PESSOAS.length)+" leituras"]];
+  }else{const s=statsPessoa(sel);
+    cards=[["Dias lidos",s.feitos+"/365"],["Concluído",s.pct+"%"],
+      ["Capítulos lidos",s.caps+" de "+TOTAL_CAPS],
+      ["Sequência atual",streak(sel)+" dia(s)"],["Dias atrasados",s.atraso],
+      ["Esperado até hoje",devidos.length+" dias"]];}
+  document.getElementById("statsRanking").innerHTML=htmlRanking();
+  if(sel!=="familia")cards.splice(2,0,["Pontos",totalPontos(sel)+" pts"]);
+  else cards.splice(2,0,["Pontos da família",PESSOAS.reduce((s,p)=>s+totalPontos(p.id),0)+" pts"]);
+  document.getElementById("cardsStats").innerHTML=cards.map(([k,v])=>
+    `<div><div class="num">${v}</div><div>${k}</div></div>`).join("");
+  // Linha: acumulado x esperado (uma linha por pessoa no modo família)
+  const cv=document.getElementById("cvLinha"),ctx=cv.getContext("2d");
+  ctx.clearRect(0,0,860,320);
+  const X=i=>50+i/364*790,Y=v=>290-v/365*260;
+  ctx.strokeStyle="#ffffff44";ctx.beginPath();
+  ctx.moveTo(50,30);ctx.lineTo(50,290);ctx.lineTo(840,290);ctx.stroke();
+  ctx.fillStyle="#b8c4c0";ctx.fillText("365",15,35);ctx.fillText("jan",50,310);ctx.fillText("dez",810,310);
+  ctx.strokeStyle="#b8c4c0";ctx.setLineDash([5,5]);ctx.beginPath();
+  ctx.moveTo(X(0),Y(0));ctx.lineTo(X(364),Y(365));ctx.stroke();ctx.setLineDash([]);
+  pessoasSel.forEach((p,pi)=>{let acum=0;ctx.strokeStyle=p.cor;ctx.lineWidth=3;
+    ctx.beginPath();ctx.moveTo(X(0),Y(0));
+    DIAS.forEach((x,i)=>{if(estado.pessoas[p.id].done[x.iso])acum++;ctx.lineTo(X(i),Y(acum));});
+    ctx.stroke();ctx.lineWidth=1;ctx.fillStyle=p.cor;
+    ctx.fillText("— "+p.nome,650,40+pi*18);});
+  ctx.fillStyle="#b8c4c0";ctx.fillText("- - esperado",650,40+pessoasSel.length*18);
+  // Pontos acumulados (atribuídos ao dia do plano)
+  const cp=document.getElementById("cvPontos"),gp=cp.getContext("2d");
+  gp.clearRect(0,0,860,320);
+  const maxPts=Math.max(100,...pessoasSel.map(p=>totalPontos(p.id)));
+  const XP=i=>50+i/364*790,YP=v=>290-v/maxPts*250;
+  gp.strokeStyle="#ffffff44";gp.beginPath();
+  gp.moveTo(50,30);gp.lineTo(50,290);gp.lineTo(840,290);gp.stroke();
+  gp.fillStyle="#b8c4c0";gp.fillText(maxPts+" pts",8,35);
+  gp.fillText("jan",50,310);gp.fillText("dez",810,310);
+  pessoasSel.forEach((p,pi)=>{let acum=0;gp.strokeStyle=p.cor;gp.lineWidth=3;
+    gp.beginPath();gp.moveTo(XP(0),YP(0));
+    detalhePontos(p.id).forEach((d,i)=>{acum+=d.pontos;gp.lineTo(XP(i),YP(acum));});
+    gp.stroke();gp.lineWidth=1;gp.fillStyle=p.cor;
+    gp.fillText("— "+p.nome+" ("+totalPontos(p.id)+" pts)",620,40+pi*18);});
+  // Barras por mês (% concluído do mês, média da família ou da pessoa)
+  document.getElementById("tituloMes").textContent="Leituras concluídas por mês ("+
+    (sel==="familia"?"família":pessoasSel[0].nome)+")";
+  const c2=document.getElementById("cvMes"),g=c2.getContext("2d");g.clearRect(0,0,860,300);
+  NOMES.forEach((n,mi)=>{const dias=DIAS.filter(x=>x.mes===mi);
+    const feitos=pessoasSel.reduce((s,p)=>s+dias.filter(x=>estado.pessoas[p.id].done[x.iso]).length,0);
+    const total=dias.length*pessoasSel.length,pct=total?feitos/total:0;
+    const x=50+mi*67,h=pct*220;
+    g.fillStyle="#ffffff22";g.fillRect(x,40,44,220);
+    g.fillStyle=cor;g.fillRect(x,260-h,44,h);
+    g.fillStyle="#f2ead8";g.fillText(feitos+"/"+total,x+2,32);g.fillText(n.slice(0,3),x+8,282);});
+  document.getElementById("statsMes").innerHTML=tabelaComparativa(gruposMes());
+  document.getElementById("statsSem").innerHTML=tabelaComparativa(gruposSemana());}
+document.getElementById("btnAtualizar").onclick=()=>{
+  if(SYNC)carregarRemoto();
+  else{estado=carregar();mostrar(abaAtual);}};
+renderDashboard();
+if(!SYNC){setSync("💾 modo local, sincronização não configurada (preencha o config.js)");
+  document.getElementById("btnAtualizar").classList.add("oculto");}
+else if(CFG.FAMILIA_CODIGO&&
+    localStorage.getItem("planoFamiliaCodigo")!==CFG.FAMILIA_CODIGO){
+  const portao=document.getElementById("portao");portao.classList.remove("oculto");
+  setSync("🔒 aguardando o código da família");
+  const entrar=()=>{const v=document.getElementById("codigoFamilia").value.trim();
+    if(v===CFG.FAMILIA_CODIGO){
+      localStorage.setItem("planoFamiliaCodigo",v);
+      portao.classList.add("oculto");carregarRemoto();}
+    else document.getElementById("codigoErro").textContent="Código incorreto, tente de novo.";};
+  document.getElementById("btnEntrar").onclick=entrar;
+  document.getElementById("codigoFamilia").onkeydown=e=>{if(e.key==="Enter")entrar();};
+}else carregarRemoto();
+</script></body></html>
