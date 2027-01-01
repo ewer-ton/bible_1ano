@@ -7,5 +7,5 @@
 window.PLANO_CONFIG = {
   SUPABASE_URL: "https://nlqgfulsrkpqflefuidi.supabase.co",
   SUPABASE_ANON_KEY: "sb_publishable_3LIrt4uB8Af6L4AmZ8LleA_1Qv2DO2g",
-  FAMILIA_CODIGO: "leitura2027" // troque por um código só da família
+  FAMILIA_CODIGO: "2027" // troque por um código só da família
 };
