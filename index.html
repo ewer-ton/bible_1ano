@@ -7,8 +7,8 @@
 <style>
 :root{--bg:#0F2A2E;--card:#16363b;--gold:#D9A441;--txt:#f2ead8;--mut:#c3d0cb;--ok:#8fd68f;--warn:#e8bd57;--bad:#ffa08a;--accent:#D9A441}
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--txt);overflow-x:hidden;line-height:1.45}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:84px}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--txt);overflow-x:hidden;line-height:1.45;overflow-wrap:break-word}
 header{padding:18px 16px 2px;text-align:center}
 h1{color:var(--gold);margin:0;font-size:clamp(1.25rem,5vw,1.6rem)}
 h3{margin:.2em 0 .6em}
@@ -19,24 +19,28 @@ nav::-webkit-scrollbar{display:none}
 @media(min-width:760px){nav{justify-content:center;flex-wrap:wrap;overflow:visible}}
 nav button,.btn{background:var(--card);color:var(--txt);border:1px solid var(--pc,var(--gold));
   border-radius:999px;padding:10px 16px;cursor:pointer;font-size:1rem;min-height:44px;
-  white-space:nowrap;flex:none;font-family:inherit}
+  font-family:inherit;max-width:100%;line-height:1.3;text-align:center}
+nav button{white-space:nowrap;flex:none}
+.btn{white-space:normal;overflow-wrap:break-word}
 nav button.on{background:var(--pc,var(--gold));color:#0F2A2E;font-weight:700}
-.btn.grande{width:100%;font-size:1.05rem;font-weight:700;padding:14px 16px;border-radius:12px}
+.btn.grande{width:100%;font-size:1.05rem;font-weight:700;padding:14px 16px;border-radius:12px;white-space:normal}
 .btn.feito{background:var(--ok);border-color:var(--ok);color:#0F2A2E}
 button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-main{max-width:940px;margin:auto;padding:0 12px calc(40px + env(safe-area-inset-bottom))}
-.card{background:var(--card);border-radius:14px;padding:16px;margin:12px 0;border-top:4px solid var(--pc,transparent)}
+main{max-width:940px;margin:auto;padding:0 12px calc(40px + env(safe-area-inset-bottom));min-width:0}
+main section{min-width:0}
+.card{background:var(--card);border-radius:14px;padding:16px;margin:12px 0;border-top:4px solid var(--pc,transparent);min-width:0;max-width:100%}
 .bar{height:14px;background:#0a1d20;border-radius:99px;overflow:hidden}
 .bar>i{display:block;height:100%;background:var(--pc,var(--gold));width:0;transition:width .4s}
 .row{display:flex;gap:10px;align-items:center;padding:10px;border-bottom:1px solid #ffffff1a;flex-wrap:wrap;scroll-margin-top:76px}
 .row.hoje{background:#ffffff14;border:1px solid var(--pc,var(--gold));border-radius:10px}
 .row.feito{opacity:.72}.data{font-weight:700;min-width:92px}.sem{color:var(--mut);font-size:.8rem}
-.leitura{font-size:1.05rem;flex:1;min-width:100px}
+.leitura{font-size:1.05rem;flex:1 1 100px;min-width:0;overflow-wrap:break-word}
 label.lido{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:6px 12px;
   border:1px solid #ffffff33;border-radius:999px;cursor:pointer;color:var(--txt);font-size:1rem}
 input[type=checkbox]{width:24px;height:24px;accent-color:var(--pc,var(--gold));flex:none}
 input[type=text],input[type=password],textarea,select{background:#0a1d20;color:var(--txt);
-  border:1px solid #ffffff40;border-radius:10px;padding:11px;font:inherit;font-size:16px;min-height:44px}
+  border:1px solid #ffffff40;border-radius:10px;padding:11px;font:inherit;font-size:16px;min-height:44px;max-width:100%;min-width:0}
+textarea{scroll-margin-top:96px}
 .texto{width:100%;min-height:48px;resize:vertical}
 label{font-size:.9rem;color:var(--mut)}
 table{width:100%;min-width:560px;border-collapse:collapse;font-size:.92rem}
@@ -44,7 +48,8 @@ th,td{padding:8px 5px;border-bottom:1px solid #ffffff1a;text-align:center}
 th{color:var(--gold)}
 th:first-child,td:first-child{position:sticky;left:0;background:var(--card);text-align:left;min-width:76px}
 .ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad);font-weight:700}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(160px,100%),1fr));gap:10px}
+.grid>*,.hojeGrid>*,.filtros>*{min-width:0}
 .num{font-size:1.5rem;color:var(--pc,var(--gold));font-weight:800;overflow-wrap:anywhere}
 .pessoa{cursor:pointer;text-align:left;width:100%;font:inherit;color:var(--txt)}
 .pessoa h3{margin:0 0 6px;color:var(--pc)}
@@ -54,20 +59,25 @@ svg.grafico{width:100%;height:auto;display:block;background:#0a1d20;border-radiu
 .legenda i{width:18px;height:4px;border-radius:2px;background:var(--pc);display:inline-block}
 .nota{font-size:.88rem;color:var(--mut)}.oculto{display:none!important}
 .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
-#syncBar{display:flex;gap:10px;align-items:center;justify-content:center;padding:2px 12px 10px;flex-wrap:wrap;font-size:.92rem;color:var(--mut)}
+#syncBar{display:flex;gap:8px 10px;align-items:center;justify-content:center;padding:2px 12px 10px;flex-wrap:wrap;font-size:.92rem;color:var(--mut);max-width:940px;margin:auto}
+#syncStatus{flex:1 1 150px;min-width:0;overflow-wrap:break-word;text-align:center}
+#atualizadoEm{flex:none;font-size:.82rem;color:var(--mut);white-space:nowrap}
+#syncBar label{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;max-width:100%}
+#syncBar select{max-width:100%}
 #syncBar .btn{min-height:44px;padding:8px 16px}
 #syncStatus.ok{color:var(--ok)}#syncStatus.erro{color:var(--bad);font-weight:700}
-#portao{position:fixed;inset:0;background:#0F2A2Eee;z-index:50;display:flex;align-items:center;justify-content:center;padding:16px}
+#portao{position:fixed;inset:0;background:#0F2A2Eee;z-index:50;display:flex;align-items:center;justify-content:center;padding:16px;overflow-y:auto}
 #portao.oculto{display:none}
-#portao .caixa{background:var(--card);border-radius:14px;padding:24px;max-width:360px;width:100%;text-align:center}
+#portao .caixa{background:var(--card);border-radius:14px;padding:24px;max-width:360px;width:100%;text-align:center;max-height:calc(100dvh - 32px);overflow-y:auto;margin:auto}
 #portao input{width:100%;margin:12px 0;text-align:center}
-#modalSenha{position:fixed;inset:0;background:#0F2A2Eee;z-index:55;display:flex;align-items:center;justify-content:center;padding:16px}
+#modalSenha{position:fixed;inset:0;background:#0F2A2Eee;z-index:55;display:flex;align-items:center;justify-content:center;padding:16px;overflow-y:auto}
 #modalSenha.oculto{display:none}
-#modalSenha .caixa{background:var(--card);border-radius:14px;padding:24px;max-width:380px;width:100%}
+#modalSenha .caixa{background:var(--card);border-radius:14px;padding:24px;max-width:380px;width:100%;max-height:calc(100dvh - 32px);overflow-y:auto;margin:auto;min-width:0}
 #modalSenha .caixa h3{text-align:center}
 #modalSenha label{display:block;margin:12px 0 4px}
 #modalSenha input{width:100%}
 #modalSenha .botoes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+#modalSenha .botoes .btn{min-width:0}
 #modalSenha .btn:disabled{opacity:.55}
 .travarLinha{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
 .travarLinha .btn{min-height:44px;padding:8px 14px;font-size:.92rem}
@@ -77,13 +87,13 @@ textarea.bloqueado{opacity:.75;cursor:pointer}
 .rankRow.eu{background:#ffffff14;border:1px solid var(--gold);border-radius:10px}
 .rankInfo{flex:1;min-width:0;overflow-wrap:anywhere}
 .pos{font-size:1.25rem;font-weight:800;min-width:40px;text-align:center;flex:none}
-.pts{font-size:1.2rem;font-weight:800;color:var(--pc,var(--gold));white-space:nowrap}
-.badge{display:inline-block;background:#0a1d20;border:1px solid #ffffff33;border-radius:999px;padding:3px 9px;margin:2px;font-size:.8rem}
-.hojeGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:10px}
+.pts{font-size:1.2rem;font-weight:800;color:var(--pc,var(--gold));white-space:nowrap;flex:none}
+.badge{display:inline-block;background:#0a1d20;border:1px solid #ffffff33;border-radius:999px;padding:3px 9px;margin:2px;font-size:.8rem;max-width:100%;overflow-wrap:break-word;text-align:center}
+.hojeGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(108px,100%),1fr));gap:10px}
 .hojeItem{background:#0a1d20;border-radius:10px;padding:12px 8px;text-align:center;border-top:4px solid var(--pc);min-width:0}
 .hojeItem .nome{font-weight:700;overflow-wrap:anywhere}
 .minhaHoje{background:#0a1d20;border:1px solid var(--pc,var(--gold));border-radius:12px;padding:14px;margin:12px 0}
-.filtros{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;align-items:end}
+.filtros{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:12px;align-items:end}
 .filtros label{display:block}
 .filtros select,.filtros input[type=text]{width:100%;margin-top:4px}
 .filtros .check{display:flex;align-items:center;gap:8px;min-height:44px;color:var(--txt);font-size:1rem}
@@ -98,16 +108,31 @@ footer{text-align:center;color:var(--mut);font-size:.85rem;padding:0 16px 28px}
   .card{padding:14px 12px;margin:10px 0}
   .data{min-width:0}.row{gap:8px;padding:10px 6px}
   .row .leitura{flex-basis:calc(100% - 130px)}
-  .grid{grid-template-columns:repeat(auto-fit,minmax(148px,1fr))}
+  .grid{grid-template-columns:repeat(auto-fit,minmax(min(148px,100%),1fr))}
+  .btn.grande{font-size:1rem;padding:14px 12px}
+  .travarLinha .btn{flex:1 1 140px}
+  #btnIrHoje{width:100%}
+  #syncStatus{flex-basis:100%}
   .pos{min-width:34px;font-size:1.1rem}.pts{font-size:1.05rem}
   .rankRow{gap:8px;padding:10px 4px}
-  #syncBar{justify-content:flex-start}
+  #syncBar{justify-content:center}
+}
+@media(max-width:480px){.hojeGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:380px){
+  .card{padding:12px 10px}
+  #portao,#modalSenha{padding:10px}
+  #portao .caixa,#modalSenha .caixa{padding:18px 14px;max-height:calc(100dvh - 20px)}
+  #modalSenha .botoes{grid-template-columns:1fr}
+  .avatar{width:36px;height:36px}
+  .pos{min-width:30px}
+  .pts{font-size:1rem}
+  label.lido{padding:6px 10px}
 }
 </style></head><body>
 <header><h1>📖 Plano de Leitura Bíblica 2027</h1>
 <div class="sub">Bíblia inteira em 365 dias · 01/01/2027 a 31/12/2027 · “Antes, seguindo a verdade em amor, cresçamos em tudo naquele que é a cabeça, Cristo.” Efésios 4:15<br>Ninguém fica para trás 👨‍👩‍👧‍👦</div></header>
 <nav id="nav" aria-label="Abas da página"></nav>
-<div id="syncBar"><span id="syncStatus" role="status" aria-live="polite">…</span><button class="btn" id="btnAtualizar">↻ Atualizar</button><label>Eu sou <select id="quemSouEu" aria-label="Quem é você neste aparelho"></select></label></div>
+<div id="syncBar"><span id="syncStatus" role="status" aria-live="polite">…</span><span id="atualizadoEm"></span><button class="btn" id="btnAtualizar">↻ Atualizar</button><label>Eu sou <select id="quemSouEu" aria-label="Quem é você neste aparelho"></select></label></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="portao" class="oculto"><div class="caixa"><h3>📖 Plano de Leitura 2027</h3>
 <p class="nota">Digite o código da família para entrar. Ele fica guardado neste aparelho.</p>
@@ -237,6 +262,7 @@ async function rpc(nome,corpo){const r=await fetch(
     headers:{apikey:CFG.SUPABASE_ANON_KEY,
       Authorization:"Bearer "+CFG.SUPABASE_ANON_KEY,
       "Content-Type":"application/json"},
+    cache:"no-store",
     body:JSON.stringify(corpo||{})});
   if(!r.ok){const e=new Error("HTTP "+r.status);e.status=r.status;throw e;}
   return r.json();}
@@ -441,15 +467,51 @@ async function enviarFila(){if(!SYNC||enviando)return;
     setSync("☁️ salvo às "+new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}),"ok");
   // Só erro de rede tenta de novo sozinho; senha espera a pessoa.
   if(restantes&&erroRede&&navigator.onLine)setTimeout(enviarFila,30000);}
-async function carregarRemoto(){if(!SYNC)return;
-  setSync("⏳ carregando da nuvem…");
+// ===== Atualização automática =====
+// Busca ao abrir, ao voltar para a aba/app, ao recuperar a conexão e a
+// cada 60s com a página aberta e visível. Sem isso, quem deixava a
+// página aberta no celular não via as marcações novas dos outros.
+let carregandoRemoto=false,ultimaBuscaRemota=0,restaurandoFoco=false;
+function modalAberto(){return !document.getElementById("modalSenha").classList.contains("oculto")||
+  !document.getElementById("portao").classList.contains("oculto");}
+function horaAgora(){return new Date().toLocaleTimeString("pt-BR",
+  {hour:"2-digit",minute:"2-digit"});}
+function marcarAtualizado(){const el=document.getElementById("atualizadoEm");
+  if(el)el.textContent="atualizado às "+horaAgora();}
+// Fotografa o campo sendo editado para a atualização não apagar a
+// digitação nem tirar o foco/rolagem de quem está usando a página.
+function capturarEdicao(){const el=document.activeElement;
+  if(!el||!el.dataset)return null;
+  if(el.dataset.texto!==undefined)
+    return{tipo:"texto",pessoa:pessoaAtual,iso:el.dataset.texto,valor:el.value,
+      ini:el.selectionStart,fim:el.selectionEnd};
+  if(el.dataset.textoEu!==undefined)
+    return{tipo:"textoEu",pessoa:euId,iso:el.dataset.textoEu,valor:el.value,
+      ini:el.selectionStart,fim:el.selectionEnd};
+  return null;}
+function restaurarEdicao(ed){if(!ed)return;
+  const sel=ed.tipo==="textoEu"?"[data-texto-eu]":'[data-texto="'+ed.iso+'"]';
+  const novo=document.querySelector(sel);if(!novo)return;
+  if(novo.value!==ed.valor){novo.value=ed.valor;
+    // Reagenda o salvamento do texto digitado (debounce normal).
+    novo.dispatchEvent(new Event("input",{bubbles:true}));}
+  restaurandoFoco=true;
+  if(novo.focus)novo.focus({preventScroll:true});
+  restaurandoFoco=false;
+  try{novo.setSelectionRange(ed.ini,ed.fim);}catch(_){}}
+async function carregarRemoto(opcoes){if(!SYNC||carregandoRemoto)return;
+  const silencioso=!!(opcoes&&opcoes.silencioso);
+  carregandoRemoto=true;ultimaBuscaRemota=Date.now();
+  if(!silencioso)setSync("⏳ carregando da nuvem…");
   try{const r=await fetch(CFG.SUPABASE_URL.replace(/\/$/,"")+
       "/rest/v1/registros?select=pessoa,dia,feito,texto,feito_em&limit=10000",
-      {headers:{apikey:CFG.SUPABASE_ANON_KEY,
+      {cache:"no-store",
+       headers:{apikey:CFG.SUPABASE_ANON_KEY,
         Authorization:"Bearer "+CFG.SUPABASE_ANON_KEY}});
     if(!r.ok)throw new Error("HTTP "+r.status);
     const regs=await r.json();
-    atualizarStatusSenhas().then(()=>mostrar(abaAtual)).catch(()=>{});
+    try{await atualizarStatusSenhas();}catch(_){}
+    const edicao=capturarEdicao(),rolagem=window.scrollY;
     regs.forEach(reg=>{const iso=ISO_POR_DIA[reg.dia];
       if(!iso||!estado.pessoas[reg.pessoa])return;
       estado.pessoas[reg.pessoa].done[iso]=!!reg.feito;
@@ -462,11 +524,31 @@ async function carregarRemoto(){if(!SYNC)return;
       estado.pessoas[reg.pessoa].texto[iso]=reg.texto||"";
       if(reg.feito_em)estado.pessoas[reg.pessoa].feitoEm[iso]=reg.feito_em;
       else delete estado.pessoas[reg.pessoa].feitoEm[iso];});
-    salvar();mostrar(abaAtual);
-    setSync("☁️ sincronizado às "+new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}),"ok");
+    // Texto sendo digitado agora nunca é sobrescrito pela nuvem.
+    if(edicao)estado.pessoas[edicao.pessoa].texto[edicao.iso]=edicao.valor;
+    salvar();
+    mostrar(abaAtual,null,{manterRolagem:true});
+    if(window.scrollTo)window.scrollTo(0,rolagem);
+    restaurarEdicao(edicao);
+    marcarAtualizado();
+    if(!fila().length)setSync("☁️ sincronizado","ok");
     enviarFila();
-  }catch(e){setSync("⚠️ não foi possível carregar da nuvem ("+e.message+") · mostrando dados deste aparelho","erro");}}
-window.addEventListener("online",enviarFila);
+  }catch(e){
+    // Falha de busca não apaga nada: mantém os dados e o "atualizado às".
+    if(!silencioso||navigator.onLine)
+      setSync("⚠️ não foi possível atualizar ("+e.message+") · mostrando os dados já carregados","erro");
+  }finally{carregandoRemoto=false;}}
+function atualizarSePreciso(){if(!SYNC||modalAberto())return;
+  if(document.visibilityState&&document.visibilityState!=="visible")return;
+  if(!navigator.onLine)return;
+  if(Date.now()-ultimaBuscaRemota<15000)return; // foco+visibilidade disparam juntos
+  carregarRemoto({silencioso:true});}
+document.addEventListener("visibilitychange",()=>{
+  if(document.visibilityState==="visible")atualizarSePreciso();});
+window.addEventListener("focus",atualizarSePreciso);
+window.addEventListener("pageshow",atualizarSePreciso);
+setInterval(atualizarSePreciso,60000);
+window.addEventListener("online",()=>{enviarFila();carregarRemoto({silencioso:true});});
 const hoje=new Date();hoje.setHours(0,0,0,0);
 const fmt=d=>d.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"})+" "+
   d.toLocaleDateString("pt-BR",{weekday:"short"});
@@ -591,20 +673,21 @@ const nav=document.getElementById("nav");
 nav.innerHTML='<button data-aba="dashboard" class="on">Dashboard</button>'+
   PESSOAS.map(p=>`<button data-aba="pessoa" data-pessoa="${p.id}" style="--pc:${p.cor}">${p.nome}</button>`).join("")+
   '<button data-aba="stats">Estatísticas</button>';
-function mostrar(aba,pessoa){abaAtual=aba;if(pessoa)pessoaAtual=pessoa;
+function mostrar(aba,pessoa,opcoes){abaAtual=aba;if(pessoa)pessoaAtual=pessoa;
   nav.querySelectorAll("button").forEach(b=>{const on=b.dataset.aba===aba&&
       (aba!=="pessoa"||b.dataset.pessoa===pessoaAtual);
     b.classList.toggle("on",on);
     if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");});
   const btnOn=nav.querySelector("button.on");
-  if(btnOn&&btnOn.scrollIntoView)btnOn.scrollIntoView({block:"nearest",inline:"center"});
+  if(btnOn&&btnOn.scrollIntoView&&!(opcoes&&opcoes.manterRolagem))
+    btnOn.scrollIntoView({block:"nearest",inline:"center"});
   document.getElementById("aba-dashboard").classList.toggle("oculto",aba!=="dashboard");
   document.getElementById("aba-pessoa").classList.toggle("oculto",aba!=="pessoa");
   document.getElementById("aba-stats").classList.toggle("oculto",aba!=="stats");
   if(aba==="dashboard")renderDashboard();
   if(aba==="pessoa")renderPessoa();
   if(aba==="stats")desenharStats();
-  window.scrollTo({top:0});}
+  if(!(opcoes&&opcoes.manterRolagem))window.scrollTo({top:0});}
 nav.querySelectorAll("button").forEach(b=>b.onclick=()=>mostrar(b.dataset.aba,b.dataset.pessoa));
 // Dashboard
 function tabelaComparativa(grupos){let html="<table><tr><th></th>"+
@@ -875,6 +958,11 @@ function desenharStats(){const sel=filtroStats.value;
 document.getElementById("btnAtualizar").onclick=()=>{
   if(SYNC)carregarRemoto();
   else{estado=carregar();mostrar(abaAtual);}};
+document.addEventListener("focusin",e=>{
+  if(restaurandoFoco)return;
+  const el=e.target;
+  if(el&&(el.tagName==="TEXTAREA"||el.tagName==="INPUT")&&el.scrollIntoView)
+    setTimeout(()=>el.scrollIntoView({block:"center",behavior:"smooth"}),250);});
 renderDashboard();
 if(!SYNC){setSync("💾 modo local, sincronização não configurada (preencha o config.js)");
   document.getElementById("btnAtualizar").classList.add("oculto");}
