@@ -164,7 +164,7 @@ footer{text-align:center;color:var(--mut);font-size:.85rem;padding:0 16px 28px}
  <p class="nota">Toque num cartão para abrir a aba da pessoa.</p></div>
  <div class="card"><h3>Comparativo por mês (% do mês concluído)</h3><div class="scroll" id="dashMes"></div></div>
  <div class="card"><h3>Comparativo por Semana (% da semana concluído)</h3><div class="scroll" id="dashSem"></div>
- <p class="nota">A semana começa no domingo. A Semana 1 é a que contém 01/01/2027 e começa no domingo 27/12/2026.</p></div>
+ <p class="nota">A semana começa no domingo. A Semana 1 de 2027 começa no domingo 03/01/2027; 01 e 02/01 ainda são a última semana de 2026. A Semana 52 vai de 26 a 31/12/2027.</p></div>
 </section>
 <section id="aba-pessoa" class="oculto">
  <div class="card" id="pessoaCard"><div id="pessoaHoje"></div>
@@ -184,7 +184,8 @@ footer{text-align:center;color:var(--mut);font-size:.85rem;padding:0 16px 28px}
  <div class="card"><h3>Progresso acumulado × esperado</h3><div id="grafLinha"></div></div>
  <div class="card"><h3 id="tituloMes">Leituras concluídas por mês</h3><div id="grafMes"></div></div>
  <div class="card"><h3>Comparativo por mês (% do mês concluído)</h3><div class="scroll" id="statsMes"></div></div>
- <div class="card"><h3>Comparativo por Semana (% da semana concluído)</h3><div class="scroll" id="statsSem"></div></div>
+ <div class="card"><h3>Comparativo por Semana (% da semana concluído)</h3><div class="scroll" id="statsSem"></div>
+ <p class="nota">A semana começa no domingo. A Semana 1 de 2027 começa no domingo 03/01/2027; 01 e 02/01 ainda são a última semana de 2026. A Semana 52 vai de 26 a 31/12/2027.</p></div>
  <div class="card"><h3>Restauração (avançado)</h3>
  <p class="nota">As marcações e textos ficam salvos na nuvem (Supabase) e neste aparelho. Só use isto para restaurar um arquivo JSON antigo: ao importar com a sincronização ativa, os dados importados também são enviados para a nuvem.</p>
  <label class="btn" style="display:inline-flex;align-items:center">⬆ Importar JSON antigo <input type="file" id="importar" accept=".json,application/json" class="oculto"></label></div>
@@ -207,9 +208,15 @@ MESES.forEach((mes,mi)=>mes.forEach((leitura,di)=>{
   DIAS.push({data:d,mes:mi,dia:di+1,leitura,
     iso:d.getFullYear()+"-"+String(mi+1).padStart(2,"0")+"-"+String(di+1).padStart(2,"0")});
 }));
-// Semana começando no domingo: Semana 1 contém 01/01/2027 e começa em 27/12/2026.
-const INICIO_SEMANA_1=new Date(2026,11,27);
-DIAS.forEach(x=>x.sem=Math.floor((x.data-INICIO_SEMANA_1)/(7*864e5))+1);
+// Semana começando no domingo: a Semana 1 de 2027 começa no domingo
+// 03/01/2027. Os dias 01 e 02/01/2027 ainda são a última semana de 2026
+// (sem=0) e aparecem separados nos comparativos. A Semana 52 vai de
+// 26 a 31/12/2027. São 52 semanas de 2027 + a parcial de 2026 = 365 dias.
+const INICIO_SEMANA_1=new Date(2027,0,3);
+DIAS.forEach(x=>{
+  const diasDesde=Math.round((x.data-INICIO_SEMANA_1)/864e5);
+  x.sem=diasDesde<0?0:Math.floor(diasDesde/7)+1;
+  x.semRotulo=x.sem===0?"Última semana de 2026":"Semana "+x.sem;});
 function capitulos(leitura){const r=leitura.replace("*","").split(" ").pop();
   if(r.includes("-")){const[a,b]=r.split("-").map(Number);return b-a+1;}return 1;}
 const TOTAL_CAPS=DIAS.reduce((s,x)=>s+capitulos(x.leitura),0);
@@ -702,10 +709,10 @@ function tabelaComparativa(grupos){let html="<table><tr><th></th>"+
       `<td>${grupo.length?Math.round(fFam/(grupo.length*PESSOAS.length)*100):0}%</td></tr>`;});
   return html+"</table>";}
 const gruposMes=()=>NOMES.map((n,mi)=>[n.slice(0,3),DIAS.filter(x=>x.mes===mi)]);
-const gruposSemana=()=>[...new Set(DIAS.map(x=>x.sem))].map(s=>["Semana "+s,DIAS.filter(x=>x.sem===s)]);
+const gruposSemana=()=>[...new Set(DIAS.map(x=>x.sem))].map(s=>[s===0?"Última semana de 2026":"Semana "+s,DIAS.filter(x=>x.sem===s)]);
 function renderDashboard(){const f=statsFamilia();
   document.getElementById("dashHoje").innerHTML=diaHoje?
-    `<h3>Hoje, ${fmt(diaHoje.data)} · Semana ${diaHoje.sem}</h3>
+    `<h3>Hoje, ${fmt(diaHoje.data)} · ${diaHoje.semRotulo}</h3>
      <p class="leitura">📖 Leitura de hoje: <b>${diaHoje.leitura}</b></p>
      <p class="nota">O texto do Minuto com a Palavra de hoje vem de dentro de ${diaHoje.leitura.replace("*","")}.</p>`
     :"<h3>Fora do período do plano (2027)</h3>";
@@ -788,7 +795,7 @@ function pessoaObj(){return PESSOAS.find(p=>p.id===pessoaAtual);}
 function renderPessoa(){const p=pessoaObj();
   document.getElementById("aba-pessoa").style.setProperty("--pc",p.cor);
   document.getElementById("pessoaHoje").innerHTML=diaHoje?
-    `<h3 style="color:${p.cor}">${p.nome} · hoje, ${fmt(diaHoje.data)} · Semana ${diaHoje.sem}</h3>
+    `<h3 style="color:${p.cor}">${p.nome} · hoje, ${fmt(diaHoje.data)} · ${diaHoje.semRotulo}</h3>
      <p class="leitura">📖 <b>${diaHoje.leitura}</b></p>
      <button class="btn grande ${estado.pessoas[p.id].done[diaHoje.iso]?"feito":""}" id="btnLeituraHoje" aria-pressed="${!!estado.pessoas[p.id].done[diaHoje.iso]}">
        ${estado.pessoas[p.id].done[diaHoje.iso]?"✅ Lido hoje — tocar para desfazer":"📖 Marcar a leitura de hoje como lida (+100 pts)"}</button>
@@ -824,7 +831,7 @@ function renderLista(){const p=pessoaObj(),done=estado.pessoas[p.id].done;
   DIAS.filter(x=>(!mes||x.mes===mes-1)&&(!busca||x.leitura.toLowerCase().includes(busca))&&(!pend||!done[x.iso]))
   .forEach(x=>{const feito=!!done[x.iso];
     html+=`<div class="row ${x.data.getTime()===hoje.getTime()?"hoje":""} ${feito?"feito":""}"${x.data.getTime()===hoje.getTime()?' id="linhaHoje"':""}>
-    <span class="data">${fmt(x.data)}</span><span class="sem">Semana ${x.sem}</span>
+    <span class="data">${fmt(x.data)}</span><span class="sem">${x.semRotulo}</span>
     <span class="leitura">${x.leitura}</span>
     <label class="lido"><input type="checkbox" data-dia="${x.iso}" ${feito?"checked":""} aria-label="Marcar ${x.leitura} como lido"> lido</label>
     <textarea class="texto ${desbloqueado(p.id)?"":"bloqueado"}" data-texto="${x.iso}" ${desbloqueado(p.id)?"":"readonly"} placeholder="${desbloqueado(p.id)?"✨ Texto sobre a leitura (de "+x.leitura.replace("*","")+")":"🔒 Toque aqui e digite a senha de "+p.nome+" para escrever"}">${esc(estado.pessoas[p.id].texto[x.iso])}</textarea>
